@@ -1,43 +1,193 @@
 [
   {
-    "title": "PhantomSpouseAccA1",
+    "title": "VillainV1Root",
+    "tags": "path_phantomspouse path_instabilityframe",
+    "body": "<<setSpeaker v1>>\nLord Cassian watches the room with practiced calm.\n[[Expose the Phantom Spouse|ExposePhantomSpouse]]\n[[Expose the Instability Frame|ExposeInstabilityFrame]]\n[[Leave the conversation|EndNode]]"
+  },
+  {
+    "title": "ExposePhantomSpouse",
     "tags": "path_phantomspouse",
-    "body": "<<setSpeaker \"n2\" \"Accomplice — Waitlist Attendant\">>\n<<if $n2Questioned is true>>\n    They really make a charming pair, don't they? Best not to pry too hard.\n    [[Leave gracefully|EndNode]]\n<<else>>\n    Oh, the happy couple? Been together ages. Met in autumn, ring straight from the capital!\n    <<if $dialogueMode is \"whisper\">>\n        [[Ask privately: What is their dog's name?|PSAccA1PetName]]\n    <<else>>\n        [[Ask loudly: Funny, what is their pet's name?|PSAccA1PublicTrap]]\n    <<endif>>\n    [[Drop it and step back|EndNode]]\n<<endif>>"
+    "body": "<<exposePath phantom_spouse>>\n<<endConversation>>"
+  },
+  {
+    "title": "ExposeInstabilityFrame",
+    "tags": "path_instabilityframe",
+    "body": "<<exposePath instability_frame>>\n<<endConversation>>"
+  },
+  {
+    "title": "VillainV2Root",
+    "tags": "path_poisonedcredit",
+    "body": "<<setSpeaker v2>>\nDirector Vance smiles as the gala's joint-save story spreads.\n[[Expose the Poisoned Credit|ExposePoisonedCredit]]\n[[Leave the conversation|EndNode]]"
+  },
+  {
+    "title": "ExposePoisonedCredit",
+    "tags": "path_poisonedcredit",
+    "body": "<<exposePath poisoned_credit>>\n<<endConversation>>"
+  },
+  {
+    "title": "VillainV3Root",
+    "tags": "path_borrowedproxy",
+    "body": "<<setSpeaker v3>>\nEnvoy Mireille offers a careful greeting, keeping her private arrangement close.\n[[Leave the conversation|EndNode]]"
+  },
+  {
+    "title": "DecoyN4Root",
+    "tags": "path_phantomspouse",
+    "body": "<<setSpeaker n4>>\nLady Seraphina glances toward the ballroom doors.\n<<if $dialogueMode is \"whisper\">>\n    [[Ask privately about her written payout note|DecoyN4Flip]]\n<<else>>\n    A public challenge would only make her defensive.\n<<endif>>\n[[Step away|EndNode]]"
+  },
+  {
+    "title": "DecoyN4Flip",
+    "tags": "path_phantomspouse",
+    "body": "<<if $dialogueMode is \"whisper\">>\n    <<blockPivot phantom_spouse>>\n    Her written note gives you leverage over the cover story.\n<<else>>\n    The decoy will only discuss the note in private.\n<<endif>>\n<<endConversation>>"
+  },
+  {
+    "title": "PhantomSpouseAccA1",
+    "tags": "path_phantomspouse path_instabilityframe",
+    "body": "<<setSpeaker n2>>\nThe waitlist attendant keeps glancing at the host's table.\n<<if $n2Questioned is true>>\n    You have already answered one of my questions; I will not repeat it.\n<<endif>>\n<<if $dialogueMode is \"whisper\">>\n    <<if $n2PetNameQuestioned is false>>\n        [[Ask privately about the couple's pet|PSAccA1PetName]]\n    <<endif>>\n    <<if $n2ConcernSourceQuestioned is false>>\n        [[Ask privately who first raised the concern|IFConcernN2]]\n    <<endif>>\n<<else>>\n    <<if $n2PetNameQuestioned is false>>\n        [[Ask publicly about the couple's pet|PSAccA1PublicTrap]]\n    <<endif>>\n    [[Challenge the concern story aloud|IFConcernN2Public]]\n<<endif>>\n[[Leave gracefully|EndNode]]"
   },
   {
     "title": "PSAccA1PetName",
     "tags": "path_phantomspouse",
-    "body": "<<set $n2Questioned to true>>\n<<set $psPetAnswer to \"biscuit\">>\nUh—Biscuit! A little hound. Wait, why ask?\n<<recordClue \"phantom_spouse\" \"n2\" \"pet_name\" \"Biscuit the hound\">>\n<<advanceBeat 1>>\n[[Thank them warmly|EndNode]]"
+    "body": "<<if $n2Questioned is false>>\n    <<if $n2PetNameQuestioned is false>>\n        <<markQuestioned n2>>\n        <<set $n2Questioned to true>>\n        <<set $n2PetNameQuestioned to true>>\n        <<recordClue phantom_spouse n2 pet_name psPetBiscuit>>\n        The attendant says the pet is named Biscuit.\n    <<else>>\n        The attendant has already answered that question.\n    <<endif>>\n<<else>>\n    <<if $n2PetNameQuestioned is false>>\n        <<markQuestioned n2>>\n        <<set $n2PetNameQuestioned to true>>\n        <<recordClue phantom_spouse n2 pet_name psPetBiscuit>>\n        The attendant says the pet is named Biscuit.\n    <<else>>\n        The attendant has already answered that question.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank them warmly|EndNode]]"
   },
   {
     "title": "PSAccA1PublicTrap",
     "tags": "path_phantomspouse",
-    "body": "<<set $n2Questioned to true>>\n<<if $composure < 30>>\n    Why are you quizzing me about their private life in front of the whole room?\n    <<applyInstability 15>>\n<<else>>\n    A terrier named Biscuit, I think—though you look awfully tense tonight.\n    <<recordClue \"phantom_spouse\" \"n2\" \"pet_name\" \"Biscuit the terrier\">>\n    <<applyInstability 5>>\n<<endif>>\n<<advanceBeat 1>>\n[[Step away calmly|EndNode]]"
+    "body": "<<if $n2Questioned is false>>\n    <<if $n2PetNameQuestioned is false>>\n        <<if $composure < 30>>\n            Why are you quizzing me about their private life in front of the whole room?\n            <<applyInstability 15>>\n        <<else>>\n            <<markQuestioned n2>>\n            <<set $n2Questioned to true>>\n            <<set $n2PetNameQuestioned to true>>\n            <<recordClue phantom_spouse n2 pet_name psPetTerrier>>\n            A terrier named Biscuit, I think—though you look awfully tense tonight.\n            <<applyInstability 5>>\n        <<endif>>\n    <<else>>\n        The attendant has already answered that question.\n    <<endif>>\n<<else>>\n    <<if $n2PetNameQuestioned is false>>\n        <<if $composure < 30>>\n            Why are you quizzing me about their private life in front of the whole room?\n            <<applyInstability 15>>\n        <<else>>\n            <<markQuestioned n2>>\n            <<set $n2PetNameQuestioned to true>>\n            <<recordClue phantom_spouse n2 pet_name psPetTerrier>>\n            A terrier named Biscuit, I think—though you look awfully tense tonight.\n            <<applyInstability 5>>\n        <<endif>>\n    <<else>>\n        The attendant has already answered that question.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Step away calmly|EndNode]]"
+  },
+  {
+    "title": "IFConcernN2",
+    "tags": "path_instabilityframe",
+    "body": "<<if $n2Questioned is false>>\n    <<if $n2ConcernSourceQuestioned is false>>\n        <<markQuestioned n2>>\n        <<set $n2Questioned to true>>\n        <<set $n2ConcernSourceQuestioned to true>>\n        <<recordClue instability_frame n2 concern_source ifConcernSourceHallway>>\n        The attendant says the concern began with a private hallway conversation.\n    <<else>>\n        The attendant has already answered that question.\n    <<endif>>\n<<else>>\n    <<if $n2ConcernSourceQuestioned is false>>\n        <<markQuestioned n2>>\n        <<set $n2ConcernSourceQuestioned to true>>\n        <<recordClue instability_frame n2 concern_source ifConcernSourceHallway>>\n        The attendant says the concern began with a private hallway conversation.\n    <<else>>\n        The attendant has already answered that question.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank them|EndNode]]"
+  },
+  {
+    "title": "IFConcernN2Public",
+    "tags": "path_instabilityframe",
+    "body": "<<applyInstability 5>>\n<<advanceBeat 1>>\nThe attendant refuses to discuss private conversations in public.\n<<endConversation>>"
   },
   {
     "title": "PoisonedCreditAccA1",
-    "tags": "path_poisonedcredit",
-    "body": "<<setSpeaker \"n3\" \"Accomplice — Junior Clerk\">>\nWe all saw the joint save report. Everyone agrees it was a shared effort.\n<<if $dialogueMode is \"whisper\">>\n    [[Ask privately: What was the dispatch timestamp?|PCAccA1Timestamp]]\n<<else>>\n    [[Challenge loudly: You know that timestamp is forged!|PCAccA1PublicTrap]]\n<<endif>>\n[[Step back|EndNode]]"
+    "tags": "path_poisonedcredit path_instabilityframe",
+    "body": "<<setSpeaker n3>>\nThe junior clerk insists the joint-save report tells the whole story.\n<<if $n3Questioned is true>>\n    You have asked me before; I can only answer each question once.\n<<endif>>\n<<if $n3TimestampQuestioned is false>>\n    [[Ask privately about the dispatch timestamp|PCAccA1Timestamp]]\n<<endif>>\n<<if $n3ConcernSourceQuestioned is false>>\n    [[Ask who first raised the concern|IFConcernN3Source]]\n<<endif>>\n<<if $n3ConcernTimingQuestioned is false>>\n    [[Ask when the concern was raised|IFConcernN3Timing]]\n<<endif>>\n<<if $dialogueMode is \"public\">>\n    [[Challenge the clerk aloud|PCAccA1PublicTrap]]\n<<endif>>\n[[Step back|EndNode]]"
   },
   {
     "title": "PCAccA1Timestamp",
     "tags": "path_poisonedcredit",
-    "body": "<<recordClue \"poisoned_credit\" \"n3\" \"dispatch_timestamp\" \"Clerk hesitated on dispatch timestamp\">>\n<<advanceBeat 1>>\nI—I only read the summary memo, not the log.\n[[Leave it there|EndNode]]"
+    "body": "<<if $n3Questioned is false>>\n    <<if $n3TimestampQuestioned is false>>\n        <<markQuestioned n3>>\n        <<set $n3Questioned to true>>\n        <<set $n3TimestampQuestioned to true>>\n        <<recordClue poisoned_credit n3 dispatch_timestamp pcDispatchTimestamp>>\n        I only read the summary memo, not the dispatch log.\n    <<else>>\n        You have already asked me about the dispatch timestamp.\n    <<endif>>\n<<else>>\n    <<if $n3TimestampQuestioned is false>>\n        <<markQuestioned n3>>\n        <<set $n3TimestampQuestioned to true>>\n        <<recordClue poisoned_credit n3 dispatch_timestamp pcDispatchTimestamp>>\n        I only read the summary memo, not the dispatch log.\n    <<else>>\n        You have already asked me about the dispatch timestamp.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Leave it there|EndNode]]"
   },
   {
     "title": "PCAccA1PublicTrap",
     "tags": "path_poisonedcredit",
-    "body": "<<applyInstability 10>>\n<<advanceBeat 1>>\nPlease lower your voice—people are starting to stare.\n[[Endure the stares|EndNode]]"
+    "body": "<<applyInstability 10>>\n<<advanceBeat 1>>\nPlease lower your voice—people are starting to stare.\n<<endConversation>>"
+  },
+  {
+    "title": "IFConcernN3Source",
+    "tags": "path_instabilityframe",
+    "body": "<<if $n3Questioned is false>>\n    <<if $n3ConcernSourceQuestioned is false>>\n        <<markQuestioned n3>>\n        <<set $n3Questioned to true>>\n        <<set $n3ConcernSourceQuestioned to true>>\n        <<recordClue instability_frame n3 concern_source ifConcernSourceVance>>\n        Director Vance was the first to raise the concern.\n    <<else>>\n        You have already asked me who raised it.\n    <<endif>>\n<<else>>\n    <<if $n3ConcernSourceQuestioned is false>>\n        <<markQuestioned n3>>\n        <<set $n3ConcernSourceQuestioned to true>>\n        <<recordClue instability_frame n3 concern_source ifConcernSourceVance>>\n        Director Vance was the first to raise the concern.\n    <<else>>\n        You have already asked me who raised it.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the clerk|EndNode]]"
+  },
+  {
+    "title": "IFConcernN3Timing",
+    "tags": "path_instabilityframe",
+    "body": "<<if $n3Questioned is false>>\n    <<if $n3ConcernTimingQuestioned is false>>\n        <<markQuestioned n3>>\n        <<set $n3Questioned to true>>\n        <<set $n3ConcernTimingQuestioned to true>>\n        <<recordClue instability_frame n3 concern_timing ifConcernTimingBefore>>\n        The clerk places the first concern three days before the gala.\n    <<else>>\n        You have already asked me when it happened.\n    <<endif>>\n<<else>>\n    <<if $n3ConcernTimingQuestioned is false>>\n        <<markQuestioned n3>>\n        <<set $n3ConcernTimingQuestioned to true>>\n        <<recordClue instability_frame n3 concern_timing ifConcernTimingBefore>>\n        The clerk places the first concern three days before the gala.\n    <<else>>\n        You have already asked me when it happened.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the clerk|EndNode]]"
+  },
+  {
+    "title": "PhantomSpouseAccA2",
+    "tags": "path_phantomspouse path_instabilityframe",
+    "body": "<<setSpeaker n6>>\nThe sommelier has been stationed near the host's table all evening.\n<<if $n6Questioned is true>>\n    You have already asked me something; I will answer any distinct question once.\n<<endif>>\n<<if $dialogueMode is \"whisper\">>\n    <<if $n6PetNameQuestioned is false>>\n        [[Ask about the couple's pet|PSAccA2PetName]]\n    <<endif>>\n    <<if $n6HoneymoonCityQuestioned is false>>\n        [[Ask where the couple honeymooned|PSAccA2HoneymoonCity]]\n    <<endif>>\n    <<if $n6ConcernTimingQuestioned is false>>\n        [[Ask when the concern was raised|IFConcernN6Timing]]\n    <<endif>>\n<<else>>\n    The sommelier will only compare private notes in a whisper.\n<<endif>>\n[[Step away|EndNode]]"
+  },
+  {
+    "title": "PSAccA2PetName",
+    "tags": "path_phantomspouse",
+    "body": "<<if $n6Questioned is false>>\n    <<if $n6PetNameQuestioned is false>>\n        <<markQuestioned n6>>\n        <<set $n6Questioned to true>>\n        <<set $n6PetNameQuestioned to true>>\n        <<recordClue phantom_spouse n6 pet_name psPetMarmalade>>\n        The sommelier says their pet is named Marmalade.\n    <<else>>\n        That question has already been asked.\n    <<endif>>\n<<else>>\n    <<if $n6PetNameQuestioned is false>>\n        <<markQuestioned n6>>\n        <<set $n6PetNameQuestioned to true>>\n        <<recordClue phantom_spouse n6 pet_name psPetMarmalade>>\n        The sommelier says their pet is named Marmalade.\n    <<else>>\n        That question has already been asked.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the sommelier|EndNode]]"
+  },
+  {
+    "title": "PSAccA2HoneymoonCity",
+    "tags": "path_phantomspouse",
+    "body": "<<if $n6Questioned is false>>\n    <<if $n6HoneymoonCityQuestioned is false>>\n        <<markQuestioned n6>>\n        <<set $n6Questioned to true>>\n        <<set $n6HoneymoonCityQuestioned to true>>\n        <<recordClue phantom_spouse n6 honeymoon_city psCityParis>>\n        The sommelier remembers the couple honeymooned in Paris.\n    <<else>>\n        That question has already been asked.\n    <<endif>>\n<<else>>\n    <<if $n6HoneymoonCityQuestioned is false>>\n        <<markQuestioned n6>>\n        <<set $n6HoneymoonCityQuestioned to true>>\n        <<recordClue phantom_spouse n6 honeymoon_city psCityParis>>\n        The sommelier remembers the couple honeymooned in Paris.\n    <<else>>\n        That question has already been asked.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the sommelier|EndNode]]"
+  },
+  {
+    "title": "IFConcernN6Timing",
+    "tags": "path_instabilityframe",
+    "body": "<<if $n6Questioned is false>>\n    <<if $n6ConcernTimingQuestioned is false>>\n        <<markQuestioned n6>>\n        <<set $n6Questioned to true>>\n        <<set $n6ConcernTimingQuestioned to true>>\n        <<recordClue instability_frame n6 concern_timing ifConcernTimingAfter>>\n        The sommelier says the concern was raised after the gala toast.\n    <<else>>\n        That question has already been asked.\n    <<endif>>\n<<else>>\n    <<if $n6ConcernTimingQuestioned is false>>\n        <<markQuestioned n6>>\n        <<set $n6ConcernTimingQuestioned to true>>\n        <<recordClue instability_frame n6 concern_timing ifConcernTimingAfter>>\n        The sommelier says the concern was raised after the gala toast.\n    <<else>>\n        That question has already been asked.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the sommelier|EndNode]]"
+  },
+  {
+    "title": "PoisonedCreditAccA2",
+    "tags": "path_poisonedcredit",
+    "body": "<<setSpeaker n7>>\nThe gala chronicler remembers who stood near the toast, but has no dispatch record to offer.\n[[Ask about the evening's timing|EndNode]]\n[[Leave|EndNode]]"
   },
   {
     "title": "ArbiterJ1Root",
     "tags": "path_instabilityframe",
-    "body": "<<setSpeaker \"j1\" \"Arbiter — Magistrate Orin\">>\nA spirited evening so far. I keep an objective log of what I witness directly.\n[[Ask Magistrate Orin to log the facts|ArbiterJ1Anchor]]\n[[Excuse yourself|EndNode]]"
+    "body": "<<setSpeaker j1>>\nMagistrate Orin keeps an objective log of events witnessed directly.\n[[Ask Magistrate Orin to review the room's timeline|ArbiterJ1Anchor]]\n[[Excuse yourself|EndNode]]"
   },
   {
     "title": "ArbiterJ1Anchor",
     "tags": "path_instabilityframe",
-    "body": "<<recordClue \"instability_frame\" \"j1\" \"arbiter_log\" \"Magistrate Orin anchored objective log\">>\n<<advanceBeat 1>>\nVery well. My record will reflect only verified facts.\n[[Thank the Magistrate|EndNode]]"
+    "body": "<<advanceBeat 1>>\nThe Magistrate's log contains no evidence that blocks a pivot.\n[[Thank the Magistrate|EndNode]]"
+  },
+  {
+    "title": "ArbiterJ2Root",
+    "tags": "path_poisonedcredit",
+    "body": "<<setSpeaker j2>>\nHostess Celeste can seal the official dispatch record before the toast.\n[[Ask Celeste to block the credit pivot|ArbiterJ2Block]]\n[[Excuse yourself|EndNode]]"
+  },
+  {
+    "title": "ArbiterJ2Block",
+    "tags": "path_poisonedcredit",
+    "body": "<<blockPivot poisoned_credit>>\nCeleste seals the dispatch record, leaving the credit story no safe pivot.\n<<advanceBeat 1>>\n<<endConversation>>"
+  },
+  {
+    "title": "AllyA1Root",
+    "tags": "",
+    "body": "<<setSpeaker a1>>\nCaptain Rowan offers to keep watch while you question the guests.\n[[Ask Rowan to hold the floor|EndNode]]\n[[Continue mingling|EndNode]]"
+  },
+  {
+    "title": "AllyA2Root",
+    "tags": "",
+    "body": "<<setSpeaker a2>>\nArchivist Lin is ready to help verify any document you uncover.\n[[Ask Lin to review a record|EndNode]]\n[[Continue mingling|EndNode]]"
+  },
+  {
+    "title": "AccompliceN5Root",
+    "tags": "path_borrowedproxy",
+    "body": "<<setSpeaker n5>>\nThe canary witness remembers a phrase exchanged near the balcony.\n<<if $n5Questioned is true>>\n    I have already told you what I heard.\n<<endif>>\n<<if $n5CanaryPhraseQuestioned is false>>\n    [[Ask privately for the phrase|BorrowedProxyN5Canary]]\n<<endif>>\n[[Leave|EndNode]]"
+  },
+  {
+    "title": "BorrowedProxyN5Canary",
+    "tags": "path_borrowedproxy",
+    "body": "<<if $n5Questioned is false>>\n    <<if $n5CanaryPhraseQuestioned is false>>\n        <<markQuestioned n5>>\n        <<set $n5Questioned to true>>\n        <<set $n5CanaryPhraseQuestioned to true>>\n        <<recordClue borrowed_proxy n5 canary_phrase bpCanaryPhrase>>\n        The witness repeats the phrase: red glass before midnight.\n    <<else>>\n        The witness has already given this phrase.\n    <<endif>>\n<<else>>\n    <<if $n5CanaryPhraseQuestioned is false>>\n        <<markQuestioned n5>>\n        <<set $n5CanaryPhraseQuestioned to true>>\n        <<recordClue borrowed_proxy n5 canary_phrase bpCanaryPhrase>>\n        The witness repeats the phrase: red glass before midnight.\n    <<else>>\n        The witness has already given this phrase.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the witness|EndNode]]"
+  },
+  {
+    "title": "AccompliceN9Root",
+    "tags": "path_phantomspouse",
+    "body": "<<setSpeaker n9>>\nThe travel liaison remembers arranging the couple's honeymoon itinerary.\n<<if $n9Questioned is true>>\n    You have asked me before; I will not repeat my answer.\n<<endif>>\n<<if $n9HoneymoonCityQuestioned is false>>\n    [[Ask privately which city was booked|PSN9HoneymoonCity]]\n<<endif>>\n[[Leave|EndNode]]"
+  },
+  {
+    "title": "PSN9HoneymoonCity",
+    "tags": "path_phantomspouse",
+    "body": "<<if $n9Questioned is false>>\n    <<if $n9HoneymoonCityQuestioned is false>>\n        <<markQuestioned n9>>\n        <<set $n9Questioned to true>>\n        <<set $n9HoneymoonCityQuestioned to true>>\n        <<recordClue phantom_spouse n9 honeymoon_city psCityVenice>>\n        The liaison says the itinerary listed Venice.\n    <<else>>\n        The liaison has already answered that question.\n    <<endif>>\n<<else>>\n    <<if $n9HoneymoonCityQuestioned is false>>\n        <<markQuestioned n9>>\n        <<set $n9HoneymoonCityQuestioned to true>>\n        <<recordClue phantom_spouse n9 honeymoon_city psCityVenice>>\n        The liaison says the itinerary listed Venice.\n    <<else>>\n        The liaison has already answered that question.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the liaison|EndNode]]"
+  },
+  {
+    "title": "DecoyN8Root",
+    "tags": "path_borrowedproxy",
+    "body": "<<setSpeaker n8>>\nThe proxy decoy studies your reaction, waiting to see whether you understand the arrangement.\n<<if $dialogueMode is \"whisper\">>\n    [[Offer a private deal to turn the decoy|DecoyN8Flip]]\n<<endif>>\n[[Leave|EndNode]]"
+  },
+  {
+    "title": "DecoyN8Flip",
+    "tags": "path_borrowedproxy",
+    "body": "<<if $dialogueMode is \"whisper\">>\n    <<blockPivot borrowed_proxy>>\n    The decoy agrees to stop carrying the proxy's fallback story.\n<<else>>\n    The decoy will only discuss the arrangement in private.\n<<endif>>\n<<endConversation>>"
+  },
+  {
+    "title": "DecoyN10Root",
+    "tags": "path_phantomdeadline",
+    "body": "<<setSpeaker n10>>\nThe courier decoy has seen the payment record and knows who funded the urgent delivery.\n<<if $n10Questioned is true>>\n    I have already answered your question about the payer.\n<<endif>>\n<<if $n10CourierPayerQuestioned is false>>\n    [[Ask privately who paid the courier|PhantomDeadlineN10Payer]]\n<<endif>>\n<<if $dialogueMode is \"whisper\">>\n    [[Ask the decoy to block the corridor story|DecoyN10Flip]]\n<<endif>>\n[[Leave|EndNode]]"
+  },
+  {
+    "title": "PhantomDeadlineN10Payer",
+    "tags": "path_phantomdeadline",
+    "body": "<<if $n10Questioned is false>>\n    <<if $n10CourierPayerQuestioned is false>>\n        <<markQuestioned n10>>\n        <<set $n10Questioned to true>>\n        <<set $n10CourierPayerQuestioned to true>>\n        <<recordClue phantom_deadline n10 courier_payer pdCourierPayer>>\n        The record names Director Vance as the courier's payer.\n    <<else>>\n        The decoy has already named the payer.\n    <<endif>>\n<<else>>\n    <<if $n10CourierPayerQuestioned is false>>\n        <<markQuestioned n10>>\n        <<set $n10CourierPayerQuestioned to true>>\n        <<recordClue phantom_deadline n10 courier_payer pdCourierPayer>>\n        The record names Director Vance as the courier's payer.\n    <<else>>\n        The decoy has already named the payer.\n    <<endif>>\n<<endif>>\n<<advanceBeat 1>>\n[[Thank the decoy|EndNode]]"
+  },
+  {
+    "title": "DecoyN10Flip",
+    "tags": "path_phantomdeadline",
+    "body": "<<if $dialogueMode is \"whisper\">>\n    <<blockPivot phantom_deadline>>\n    The decoy agrees to stop reinforcing the corridor story.\n<<else>>\n    The decoy will only discuss the corridor story in private.\n<<endif>>\n<<endConversation>>"
   },
   {
     "title": "EndNode",

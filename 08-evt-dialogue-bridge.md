@@ -18,6 +18,8 @@ Before calling `DialogueTree::StartDialogue(NPCActor.dialogueBranch)`:
 3. `DialogueTree::SetBooleanVariable("n2Questioned", Cast.n2.questionedCount > 0)` (and equivalent per-NPC flags).
 4. Set `NPCActor.isTalking = true`, dim ambient crowd audio, and focus `Lighting2D` spotlight.
 
+At the start of a new run, initialize each question-specific Yarn flag to `false`; restore those flags from `DialogueSaveBlob` when continuing. Each fact has its own guard so a witness with multiple facts can be questioned once about each fact.
+
 ---
 
 ## 3. Custom Command Router (Yarn → GDevelop)
@@ -25,8 +27,10 @@ Poll `DialogueTree::IsCommandCalled` inside `EVT_DialogueBridge` using `Dialogue
 
 | Yarn Command | Parameters | GDevelop Runtime Effect |
 | :--- | :--- | :--- |
-| `<<setSpeaker>>` | `(npcId, roleLabel)` | Updates `ChoiceDialogPanel` portrait, nameplate, and speaker role text color (`White` narration, `Teal` Allies, `Gold` Arbiters, `Coral` Villains/Accomplices). |
-| `<<recordClue>>` | `(pathId, sourceNpc, claimKey, text)` | Appends `{ clueId, pathId, sourceNpc, claimKey, text, isContradiction, isPivotBlock }` to `Clues` array; increments `Paths[i].contradictionsFound` if `claimKey` contradicts `scriptedFacts`. |
+| `<<setSpeaker>>` | `(npcId)` | Looks up the display name and role in `data/11-cast-and-zones-roster.json`, then updates the portrait, nameplate, and role color. |
+| `<<markQuestioned>>` | `(npcId)` | Increments that NPC's `questionedCount` and updates its Yarn `Questioned` flag for the current conversation. |
+| `<<recordClue>>` | `(pathId, sourceNpc, claimKey, clueTextId)` | Resolves display text from `data/14-dialogue-lookups.json` and appends `{ clueId, pathId, sourceNpc, claimKey, text, isContradiction, isPivotBlock }` to `Clues`. |
+| `<<blockPivot>>` | `(pathId)` | Blocks the path's pivot; when its decoy is the speaker, also marks that decoy as flipped. |
 | `<<advanceBeat>>` | `(count)` | Decrements `MatchState.beatsLeft` by `count` and triggers `EVT_DirectorAI` Beat tick. |
 | `<<applyInstability>>` | `(amount)` | Subtracts `amount` from `HeroStats.composure` (doubled `x2` if `phantom_spouse` + `instability_frame` synergy triggers) and logs to `RunLog`. |
 | `<<exposePath>>` | `(pathId)` | Invokes the Two-Key Reveal check (`Clean Bust` vs. `Triggered Pivot` vs. `Unbacked Accusation`) against `Paths`. |

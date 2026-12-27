@@ -28,6 +28,7 @@ const pathData = readJson('paths_data.json', dataErrors);
 const roster = readJson('11-cast-and-zones-roster.json', dataErrors);
 const dialogue = readJson('12-counterplot-dialogue-starter.json', dataErrors);
 const tokenData = readJson('13-design-tokens.tokens.json', dataErrors);
+const dialogueLookups = readJson('14-dialogue-lookups.json', dataErrors);
 
 if (pathData && (!Array.isArray(pathData.paths) || pathData.paths.length === 0)) {
   dataErrors.push('data/paths_data.json: expected a non-empty paths array');
@@ -41,12 +42,21 @@ if (dialogue && !Array.isArray(dialogue)) {
 if (tokenData && (typeof tokenData !== 'object' || Array.isArray(tokenData))) {
   dataErrors.push('data/13-design-tokens.tokens.json: expected a token object');
 }
+if (dialogueLookups &&
+    (!dialogueLookups.clues || typeof dialogueLookups.clues !== 'object' || Array.isArray(dialogueLookups.clues))) {
+  dataErrors.push('data/14-dialogue-lookups.json: expected a clue text lookup map');
+}
 
 const paths = pathData && Array.isArray(pathData.paths) ? pathData.paths : [];
 const cast = roster && roster.cast && typeof roster.cast === 'object' ? roster.cast : {};
 const zones = new Set((roster && Array.isArray(roster.zones) ? roster.zones : []).map(zone => zone.zoneId));
 const pathIds = new Set();
 const npcIds = new Set(Object.keys(cast));
+const clueValueIds = new Set(
+  dialogueLookups && dialogueLookups.clues && typeof dialogueLookups.clues === 'object'
+    ? Object.keys(dialogueLookups.clues)
+    : []
+);
 
 for (const pathEntry of paths) {
   if (!pathEntry || typeof pathEntry.pathId !== 'string' || !pathEntry.pathId) {
@@ -147,6 +157,15 @@ for (const node of nodes) {
       const [pathId, npcId, claimKey, valueId] = args;
       if (pathId && !pathIds.has(pathId)) dialogueErrors.push(`${title}: recordClue references unknown path ${pathId}`);
       if (npcId && !npcIds.has(npcId)) dialogueErrors.push(`${title}: recordClue references unknown NPC ${npcId}`);
+      if (npcId && !new RegExp(`<<if\\s+\\$${npcId}Questioned\\s+is\\s+false>>`).test(node.body)) {
+        dialogueErrors.push(`${title}: recordClue must be guarded by ${npcId}Questioned`);
+      }
+      if (npcId && !node.body.includes(`<<markQuestioned ${npcId}>>`)) {
+        dialogueErrors.push(`${title}: recordClue must call markQuestioned for ${npcId}`);
+      }
+      if (valueId && !clueValueIds.has(valueId)) {
+        dialogueErrors.push(`${title}: recordClue references unknown clue text ID ${valueId}`);
+      }
       if (args.length === 4) {
         if (!cluesByNode.has(title)) cluesByNode.set(title, []);
         cluesByNode.get(title).push({ pathId, npcId, claimKey, valueId });

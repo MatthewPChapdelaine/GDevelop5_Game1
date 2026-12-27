@@ -1,0 +1,16 @@
+{
+  "clues": {
+    "psPetBiscuit": "Biscuit",
+    "psPetTerrier": "Biscuit the terrier",
+    "psPetMarmalade": "Marmalade",
+    "psCityParis": "Paris",
+    "psCityVenice": "Venice",
+    "pcDispatchTimestamp": "The dispatch log is timestamped after the joint-save report.",
+    "ifConcernSourceHallway": "The concern began with a private hallway conversation.",
+    "ifConcernSourceVance": "Director Vance first raised the concern.",
+    "ifConcernTimingBefore": "The concern was raised three days before the gala.",
+    "ifConcernTimingAfter": "The concern was raised after the gala toast.",
+    "bpCanaryPhrase": "Red glass before midnight.",
+    "pdCourierPayer": "Paid by Director Vance."
+  }
+}
