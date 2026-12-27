@@ -1,0 +1,23 @@
+{
+  "venueLayout": "Layout_GalaHall",
+  "zones": [
+    { "zoneId": "MainFloor", "label": "Main Floor", "heatMultiplier": 1.0 },
+    { "zoneId": "Balcony", "label": "Balcony", "heatMultiplier": 0.7 },
+    { "zoneId": "Bar", "label": "Refreshments Bar", "heatMultiplier": 0.9 },
+    { "zoneId": "Corridor", "label": "Side Corridor", "heatMultiplier": 1.5 }
+  ],
+  "cast": {
+    "v1": { "role": "Villain", "displayName": "Lord Cassian", "zoneId": "MainFloor", "trust": 0, "flipped": false, "questionedCount": 0, "dialogueBranch": "VillainV1Root" },
+    "v2": { "role": "Villain", "displayName": "Director Vance", "zoneId": "Bar", "trust": 0, "flipped": false, "questionedCount": 0, "dialogueBranch": "VillainV2Root" },
+    "v3": { "role": "Villain", "displayName": "Envoy Mireille", "zoneId": "Balcony", "trust": 0, "flipped": false, "questionedCount": 0, "dialogueBranch": "VillainV3Root" },
+    "n4": { "role": "Decoy", "displayName": "Lady Seraphina", "zoneId": "MainFloor", "trust": 20, "flipped": false, "questionedCount": 0, "dialogueBranch": "DecoyN4Root" },
+    "n2": { "role": "Accomplice", "displayName": "Waitlist Attendant", "zoneId": "MainFloor", "trust": 0, "flipped": false, "questionedCount": 0, "dialogueBranch": "PhantomSpouseAccA1" },
+    "n3": { "role": "Accomplice", "displayName": "Junior Clerk", "zoneId": "Bar", "trust": 0, "flipped": false, "questionedCount": 0, "dialogueBranch": "PoisonedCreditAccA1" },
+    "n6": { "role": "Accomplice", "displayName": "Sommelier", "zoneId": "Bar", "trust": 0, "flipped": false, "questionedCount": 0, "dialogueBranch": "PhantomSpouseAccA2" },
+    "n7": { "role": "Accomplice", "displayName": "Gala Chronicler", "zoneId": "Balcony", "trust": 0, "flipped": false, "questionedCount": 0, "dialogueBranch": "PoisonedCreditAccA2" },
+    "a1": { "role": "Ally", "displayName": "Captain Rowan", "zoneId": "MainFloor", "trust": 70, "flipped": false, "questionedCount": 0, "dialogueBranch": "AllyA1Root" },
+    "a2": { "role": "Ally", "displayName": "Archivist Lin", "zoneId": "Balcony", "trust": 70, "flipped": false, "questionedCount": 0, "dialogueBranch": "AllyA2Root" },
+    "j1": { "role": "Arbiter", "displayName": "Magistrate Orin", "zoneId": "MainFloor", "trust": 50, "flipped": false, "questionedCount": 0, "dialogueBranch": "ArbiterJ1Root" },
+    "j2": { "role": "Arbiter", "displayName": "Hostess Celeste", "zoneId": "Bar", "trust": 50, "flipped": false, "questionedCount": 0, "dialogueBranch": "ArbiterJ2Root" }
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "title": "PhantomSpouseAccA1",
+    "tags": "path_phantomspouse",
+    "body": "<<setSpeaker \"n2\" \"Accomplice — Waitlist Attendant\">>\n<<if $n2Questioned is true>>\n    They really make a charming pair, don't they? Best not to pry too hard.\n    [[Leave gracefully|EndNode]]\n<<else>>\n    Oh, the happy couple? Been together ages. Met in autumn, ring straight from the capital!\n    <<if $dialogueMode is \"whisper\">>\n        [[Ask privately: What is their dog's name?|PSAccA1PetName]]\n    <<else>>\n        [[Ask loudly: Funny, what is their pet's name?|PSAccA1PublicTrap]]\n    <<endif>>\n    [[Drop it and step back|EndNode]]\n<<endif>>"
+  },
+  {
+    "title": "PSAccA1PetName",
+    "tags": "path_phantomspouse",
+    "body": "<<set $n2Questioned to true>>\n<<set $psPetAnswer to \"biscuit\">>\nUh—Biscuit! A little hound. Wait, why ask?\n<<recordClue \"phantom_spouse\" \"n2\" \"pet_name\" \"Biscuit the hound\">>\n<<advanceBeat 1>>\n[[Thank them warmly|EndNode]]"
+  },
+  {
+    "title": "PSAccA1PublicTrap",
+    "tags": "path_phantomspouse",
+    "body": "<<set $n2Questioned to true>>\n<<if $composure < 30>>\n    Why are you quizzing me about their private life in front of the whole room?\n    <<applyInstability 15>>\n<<else>>\n    A terrier named Biscuit, I think—though you look awfully tense tonight.\n    <<recordClue \"phantom_spouse\" \"n2\" \"pet_name\" \"Biscuit the terrier\">>\n    <<applyInstability 5>>\n<<endif>>\n<<advanceBeat 1>>\n[[Step away calmly|EndNode]]"
+  },
+  {
+    "title": "PoisonedCreditAccA1",
+    "tags": "path_poisonedcredit",
+    "body": "<<setSpeaker \"n3\" \"Accomplice — Junior Clerk\">>\nWe all saw the joint save report. Everyone agrees it was a shared effort.\n<<if $dialogueMode is \"whisper\">>\n    [[Ask privately: What was the dispatch timestamp?|PCAccA1Timestamp]]\n<<else>>\n    [[Challenge loudly: You know that timestamp is forged!|PCAccA1PublicTrap]]\n<<endif>>\n[[Step back|EndNode]]"
+  },
+  {
+    "title": "PCAccA1Timestamp",
+    "tags": "path_poisonedcredit",
+    "body": "<<recordClue \"poisoned_credit\" \"n3\" \"dispatch_timestamp\" \"Clerk hesitated on dispatch timestamp\">>\n<<advanceBeat 1>>\nI—I only read the summary memo, not the log.\n[[Leave it there|EndNode]]"
+  },
+  {
+    "title": "PCAccA1PublicTrap",
+    "tags": "path_poisonedcredit",
+    "body": "<<applyInstability 10>>\n<<advanceBeat 1>>\nPlease lower your voice—people are starting to stare.\n[[Endure the stares|EndNode]]"
+  },
+  {
+    "title": "ArbiterJ1Root",
+    "tags": "path_instabilityframe",
+    "body": "<<setSpeaker \"j1\" \"Arbiter — Magistrate Orin\">>\nA spirited evening so far. I keep an objective log of what I witness directly.\n[[Ask Magistrate Orin to log the facts|ArbiterJ1Anchor]]\n[[Excuse yourself|EndNode]]"
+  },
+  {
+    "title": "ArbiterJ1Anchor",
+    "tags": "path_instabilityframe",
+    "body": "<<recordClue \"instability_frame\" \"j1\" \"arbiter_log\" \"Magistrate Orin anchored objective log\">>\n<<advanceBeat 1>>\nVery well. My record will reflect only verified facts.\n[[Thank the Magistrate|EndNode]]"
+  },
+  {
+    "title": "EndNode",
+    "tags": "",
+    "body": "<<endConversation>>"
+  }
+]

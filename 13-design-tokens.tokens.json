@@ -1,0 +1,56 @@
+{
+  "$schema": "https://www.designtokens.org/tr/2025.10/format/",
+  "primitive": {
+    "color": {
+      "amber": { "400": { "$type": "color", "$value": "#f59e0b" } },
+      "crimson": { "500": { "$type": "color", "$value": "#ef4444" } },
+      "teal": { "400": { "$type": "color", "$value": "#2dd4bf" } },
+      "gold": { "400": { "$type": "color", "$value": "#fbbf24" } },
+      "coral": { "400": { "$type": "color", "$value": "#fb7185" } },
+      "slate": { "400": { "$type": "color", "$value": "#94a3b8" } },
+      "white": { "100": { "$type": "color", "$value": "#f8fafc" } }
+    }
+  },
+  "semantic": {
+    "mode": {
+      "whisper": { "$type": "color", "$value": "{primitive.color.amber.400}" },
+      "public": { "$type": "color", "$value": "{primitive.color.crimson.500}" }
+    },
+    "speaker": {
+      "narration": { "$type": "color", "$value": "{primitive.color.white.100}" },
+      "ally": { "$type": "color", "$value": "{primitive.color.teal.400}" },
+      "arbiter": { "$type": "color", "$value": "{primitive.color.gold.400}" },
+      "villain": { "$type": "color", "$value": "{primitive.color.coral.400}" }
+    },
+    "signal": {
+      "seed": { "$type": "color", "$value": "{primitive.color.slate.400}" },
+      "corroborate": { "$type": "color", "$value": "{primitive.color.gold.400}" },
+      "bait": { "$type": "color", "$value": "{primitive.color.amber.400}" },
+      "detonate": { "$type": "color", "$value": "{primitive.color.crimson.500}" }
+    }
+  },
+  "component": {
+    "threadWeb": {
+      "edgeUnverified": { "$type": "color", "$value": "{semantic.signal.seed}" },
+      "edgeContradiction": { "$type": "color", "$value": "{semantic.signal.detonate}" },
+      "pivotShield": { "$type": "color", "$value": "{semantic.speaker.ally}" }
+    },
+    "dialogueModeBadge": {
+      "whisperBg": { "$type": "color", "$value": "{semantic.mode.whisper}" },
+      "publicBg": { "$type": "color", "$value": "{semantic.mode.public}" }
+    }
+  },
+  "themes": {
+    "galaHall": {
+      "ambientTint": { "$type": "color", "$value": "#fef3c7" }
+    },
+    "royalCourt": {
+      "$extends": "#/themes/galaHall",
+      "ambientTint": { "$type": "color", "$value": "#e0e7ff" }
+    },
+    "corporateSummit": {
+      "$extends": "#/themes/galaHall",
+      "ambientTint": { "$type": "color", "$value": "#e2e8f0" }
+    }
+  }
+}

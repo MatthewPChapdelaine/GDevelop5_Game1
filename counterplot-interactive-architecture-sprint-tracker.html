@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Counterplot — Architecture &amp; Sprint Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.1);
+      --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Shared semantic, focus, type, spacing & motion tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Reskin preview tokens (W3C DTCG 2025.10 modular venue themes) */
+      --reskin-gala-bg: #1e1820;
+      --reskin-gala-surface: #2d232e;
+      --reskin-gala-ink: #f7f0e6;
+      --reskin-gala-accent: #c98a4b;
+      --reskin-gala-alert: #d44d5c;
+
+      --reskin-court-bg: #111c2b;
+      --reskin-court-surface: #1b2c42;
+      --reskin-court-ink: #e8f1f8;
+      --reskin-court-accent: #4aa3df;
+      --reskin-court-alert: #e06c75;
+
+      --reskin-summit-bg: #f4f4f4;
+      --reskin-summit-surface: #ffffff;
+      --reskin-summit-ink: #161616;
+      --reskin-summit-accent: #0f62fe;
+      --reskin-summit-alert: #da1e28;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography & Carbon treatments */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+    .display-title { font-size: var(--display-size); }
+    .section-title { font-size: var(--headline-size); }
+    .subhead-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+
+    /* Flat gray layers (Carbon #1) */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+
+    /* Section header separation (Carbon #5) */
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-head-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Header & Jump Nav */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+    .jump-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .jump-link.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      border-radius: 0;
+      min-height: 40px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-danger {
+      background: transparent;
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--error-container);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    /* Carbon Inputs & Form rows */
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 180px;
+    }
+    .field label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .input, .select {
+      height: 40px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .layer .input, .layer .select {
+      background: var(--background);
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .input.is-error {
+      border-bottom-color: var(--error);
+    }
+
+    /* Carbon Tags & Status Badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-positive {
+      background: var(--positive-container);
+      color: var(--tertiary);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .tag-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Carbon Tabs (section-scoped switcher) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Carbon Notification Strip */
+    .notice {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .notice.is-positive { border-left-color: var(--tertiary); }
+    .notice.is-warning { border-left-color: var(--warning); }
+    .notice.is-error { border-left-color: var(--error); }
+
+    /* Carbon Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+    .num-cell {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Asymmetric 2-column & adaptive grids */
+    .split-8-4 {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    /* Sprint Cards */
+    .sprint-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      border-top: 2px solid var(--outline-variant);
+    }
+    .sprint-card.is-complete {
+      border-top-color: var(--tertiary);
+    }
+    .sprint-card.is-active {
+      border-top-color: var(--primary);
+    }
+    .task-list {
+      display: grid;
+      gap: 0;
+      border-top: var(--rule);
+    }
+    .task-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-sm) var(--space-md);
+      align-items: start;
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule);
+    }
+    .task-check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Interactive Lists (Scenes, Layers, Paths) */
+    .pick-list {
+      display: grid;
+      gap: 0;
+      border-top: var(--rule);
+    }
+    .pick-item {
+      width: 100%;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--rule);
+      border-left: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .pick-item:hover {
+      background: var(--surface-container-high);
+    }
+    .pick-item.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Code / JSON preview well */
+    .code-well {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Phase & Diamond diagrams */
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .phase-step {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 2px solid var(--outline-variant);
+    }
+    .phase-step.is-current {
+      background: var(--primary-container);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Director AI state pills */
+    .state-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
+      margin: var(--space-xs) 0;
+    }
+    .state-pip {
+      background: var(--surface-container-high);
+      padding: 2px 6px;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--on-surface-variant);
+    }
+    .state-pip.is-seed { background: var(--surface-container-high); color: var(--on-surface); font-weight: 600; }
+    .state-pip.is-corroborate { background: var(--primary-container); color: var(--on-primary-container); font-weight: 600; }
+    .state-pip.is-bait { background: var(--warning-container); color: var(--on-surface); font-weight: 600; }
+    .state-pip.is-detonate { background: var(--error-container); color: var(--error); font-weight: 600; }
+    .state-pip.is-busted { background: var(--positive-container); color: var(--tertiary); font-weight: 600; }
+
+    /* Modular Reskin Venue Preview Box */
+    .reskin-stage {
+      padding: var(--space-lg);
+      border: var(--rule);
+      display: grid;
+      gap: var(--space-md);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .reskin-stage[data-venue="gala"] {
+      background: var(--reskin-gala-bg);
+      color: var(--reskin-gala-ink);
+    }
+    .reskin-stage[data-venue="gala"] .reskin-card {
+      background: var(--reskin-gala-surface);
+      border-left: 3px solid var(--reskin-gala-accent);
+    }
+    .reskin-stage[data-venue="gala"] .reskin-badge {
+      background: var(--reskin-gala-accent);
+      color: var(--reskin-gala-bg);
+    }
+    .reskin-stage[data-venue="gala"] .reskin-alert {
+      color: var(--reskin-gala-alert);
+    }
+
+    .reskin-stage[data-venue="court"] {
+      background: var(--reskin-court-bg);
+      color: var(--reskin-court-ink);
+    }
+    .reskin-stage[data-venue="court"] .reskin-card {
+      background: var(--reskin-court-surface);
+      border-left: 3px solid var(--reskin-court-accent);
+    }
+    .reskin-stage[data-venue="court"] .reskin-badge {
+      background: var(--reskin-court-accent);
+      color: var(--reskin-court-bg);
+    }
+    .reskin-stage[data-venue="court"] .reskin-alert {
+      color: var(--reskin-court-alert);
+    }
+
+    .reskin-stage[data-venue="summit"] {
+      background: var(--reskin-summit-bg);
+      color: var(--reskin-summit-ink);
+    }
+    .reskin-stage[data-venue="summit"] .reskin-card {
+      background: var(--reskin-summit-surface);
+      border-left: 3px solid var(--reskin-summit-accent);
+    }
+    .reskin-stage[data-venue="summit"] .reskin-badge {
+      background: var(--reskin-summit-accent);
+      color: var(--reskin-summit-surface);
+    }
+    .reskin-stage[data-venue="summit"] .reskin-alert {
+      color: var(--reskin-summit-alert);
+    }
+
+    .reskin-card {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .reskin-badge {
+      display: inline-block;
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      width: fit-content;
+    }
+
+    /* Progress bar */
+    .meter-track {
+      height: 8px;
+      background: var(--surface-container-high);
+      width: 100%;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .meter-fill.is-positive { background: var(--tertiary); }
+    .meter-fill.is-warning { background: var(--warning); }
+    .meter-fill.is-error { background: var(--error); }
+
+    /* Chart container */
+    .chart-box {
+      position: relative;
+      min-height: 240px;
+      height: 240px;
+      width: 100%;
+    }
+
+    /* Container queries for adaptive inner panels */
+    @container (max-width: 440px) {
+      .phase-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .state-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 860px) {
+      .split-8-4, .split-7-5, .split-5-7 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .phase-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD & NAVIGATION -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <span class="label">GDevelop 5.7 Vertical Slice · Asymmetric Intrigue Engine Blueprint</span>
+          <h1 class="headline display-title"><strong>Counterplot</strong> Architecture &amp; Sprint Tracker</h1>
+          <p class="helper" style="max-width: 72ch; margin-top: var(--space-xs);">
+            Integrated engineering and product discovery workbench uniting the GDevelop 5.7 runtime spine, 4-state Director AI conflict budget, Dual-Track Agile &amp; OST discovery, W3C DTCG 2025.10 modular reskin tokens, Continuous Delivery gates, and Multi-Layer Debt controls.
+          </p>
+        </div>
+        <div class="masthead-actions">
+          <button type="button" class="btn btn-secondary btn-compact" onclick="exportWorkspacePlan()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            Export Plan JSON
+          </button>
+          <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-workspace" onclick="resetWorkspace(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            Reset Tracker
+          </button>
+        </div>
+      </div>
+
+      <div id="persistence-banner" class="notice" role="status" aria-live="polite">
+        <i data-lucide="database" aria-hidden="true"></i>
+        <span id="persistence-status-text">Initializing workspace state…</span>
+      </div>
+
+      <nav class="jump-nav" aria-label="Section navigation">
+        <a href="#sec-sprints" class="jump-link is-active">01 Sprint Tracker</a>
+        <a href="#sec-gdevelop" class="jump-link">02 GDevelop 5.7 Spine</a>
+        <a href="#sec-director" class="jump-link">03 Director AI Sandbox</a>
+        <a href="#sec-discovery" class="jump-link">04 Discovery &amp; OST</a>
+        <a href="#sec-tokens" class="jump-link">05 W3C Design Tokens</a>
+        <a href="#sec-delivery" class="jump-link">06 CD &amp; Debt Controls</a>
+      </nav>
+    </header>
+
+    <!-- TOP-LINE KPI SUMMARY -->
+    <section aria-label="Key program metrics" class="kpi-grid">
+      <div class="kpi-tile is-primary">
+        <span class="label">Vertical Slice Completion</span>
+        <div class="key-value" id="kpi-sprint-progress">0%</div>
+        <div class="meter-track"><div class="meter-fill" id="kpi-sprint-bar" style="width: 0%;"></div></div>
+        <p class="helper" id="kpi-sprint-sub">0 of 16 deliverables verified across 4 sprints</p>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Vertical Slice Scope</span>
+        <div class="key-value">12 NPCs</div>
+        <p class="helper">3 Villains · 1 Decoy · 4 Accomplices · 2 Allies · 2 Arbiters across 4 zones (20–30 min run)</p>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Engine Topology</span>
+        <div class="key-value">5 / 8 / 6</div>
+        <p class="helper">5 Scenes · 8 VenueScene Layers · 6 External Event Sheets · 14× faster 2D lighting</p>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Governance &amp; Debt Health</span>
+        <div class="key-value" id="kpi-health-score">Guarded</div>
+        <div class="meter-track"><div class="meter-fill is-positive" id="kpi-health-bar" style="width: 50%;"></div></div>
+        <p class="helper" id="kpi-health-sub">0 of 12 CD &amp; Debt controls active</p>
+      </div>
+    </section>
+
+    <!-- SECTION 1: 4-SPRINT ROADMAP & INTERACTIVE TRACKER -->
+    <section id="sec-sprints" aria-labelledby="h-sprints">
+      <div class="section-head">
+        <div>
+          <span class="label">Delivery Execution · 4-Sprint Roadmap</span>
+          <h2 id="h-sprints" class="headline section-title"><strong>Sprint Tracker</strong> &amp; Exit Criteria</h2>
+        </div>
+        <div class="section-head-meta">
+          <button type="button" class="btn btn-ghost btn-compact" onclick="filterSprints('all')" id="filter-sprint-all">All Sprints</button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="filterSprints('1')" id="filter-sprint-1">Sprint 1</button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="filterSprints('2')" id="filter-sprint-2">Sprint 2</button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="filterSprints('3')" id="filter-sprint-3">Sprint 3</button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="filterSprints('4')" id="filter-sprint-4">Sprint 4</button>
+        </div>
+      </div>
+
+      <div class="split-8-4">
+        <div id="sprint-cards-container" class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));"></div>
+
+        <aside style="display: grid; gap: var(--space-md);">
+          <div class="layer">
+            <span class="label">Burn-up Telemetry</span>
+            <h3 class="subhead-title" style="margin-top: var(--space-xs);">Deliverables by Sprint</h3>
+            <p class="helper" style="margin-bottom: var(--space-sm);">Verified vs. remaining tasks per sprint (updates live).</p>
+            <div class="chart-box">
+              <canvas id="sprint-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="layer">
+            <span class="label">Add Custom Sprint Deliverable</span>
+            <p class="helper" style="margin: var(--space-xs) 0 var(--space-sm);">Append scoped work or playtest fixes to any sprint.</p>
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="field">
+                <label for="new-task-sprint">Target Sprint</label>
+                <select id="new-task-sprint" class="select">
+                  <option value="1">Sprint 1 — Core Arena</option>
+                  <option value="2">Sprint 2 — Yarn &amp; Data Spine</option>
+                  <option value="3">Sprint 3 — Director &amp; Two-Key Loop</option>
+                  <option value="4">Sprint 4 — Juice &amp; Full Roster</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-task-owner">Owner Role</label>
+                <select id="new-task-owner" class="select">
+                  <option value="Design Lead">Design Lead</option>
+                  <option value="Tech Lead">Tech Lead</option>
+                  <option value="Product Lead">Product Lead</option>
+                  <option value="QA / Playtest">QA / Playtest</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-task-title">Deliverable Description</label>
+                <input type="text" id="new-task-title" class="input" placeholder="e.g., Verify Gamepads::StickAngle deadzone on Steam Deck">
+              </div>
+              <div id="new-task-error" class="helper" style="color: var(--error); min-height: 1.2em;"></div>
+              <button type="button" class="btn btn-primary" onclick="addCustomSprintTask()">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                Add to Sprint Backlog
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: GDEVELOP 5.7 GAME ARCHITECTURE -->
+    <section id="sec-gdevelop" aria-labelledby="h-gdevelop">
+      <div class="section-head">
+        <div>
+          <span class="label">Engine &amp; Runtime Specification · GDevelop 5.7</span>
+          <h2 id="h-gdevelop" class="headline section-title"><strong>GDevelop 5.7</strong> Game Architecture</h2>
+        </div>
+        <span class="tag">WebGL 2D Real-Time Editor · Gamepad-First</span>
+      </div>
+
+      <!-- 2A. Core Gameplay Loop, Phases & Resource Model -->
+      <div class="layer" style="margin-bottom: var(--space-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <span class="label">Core Gameplay Loop &amp; 4-Phase Evening Clock</span>
+            <h3 class="subhead-title" style="margin-top: var(--space-xs);">Observe Room Heat → Cross-Check / Delegate → Block Pivot → Execute Counter → Director AI Ticks</h3>
+          </div>
+          <span class="mono" style="color: var(--on-surface-variant);">MatchState.beatsLeft = 20 → 0</span>
+        </div>
+
+        <div class="card-wrapper">
+          <div class="phase-strip" style="margin-bottom: var(--space-md);">
+            <div class="phase-step">
+              <span class="label">Phase 1 · Beats 20–16</span>
+              <div class="subhead-title" style="font-size: 0.95rem;">Arrival</div>
+              <p class="helper">Observe initial rumor drifts, identify Decoys, establish Ally trust anchors.</p>
+            </div>
+            <div class="phase-step">
+              <span class="label">Phase 2 · Beats 15–9</span>
+              <div class="subhead-title" style="font-size: 0.95rem;">Mingling</div>
+              <p class="helper">Cross-check Accomplices on unscripted gaps; gather Whisper vs. Public clues.</p>
+            </div>
+            <div class="phase-step">
+              <span class="label">Phase 3 · Beats 8–3</span>
+              <div class="subhead-title" style="font-size: 0.95rem;">Intermission</div>
+              <p class="helper">Triage Conflict Budget bait alerts; block Pivot Scripts before exposing.</p>
+            </div>
+            <div class="phase-step">
+              <span class="label">Phase 4 · Beats 2–0</span>
+              <div class="subhead-title" style="font-size: 0.95rem;">The Toast (Climax)</div>
+              <p class="helper">Arbiter jury evaluates surviving Paths; uncountered Paths auto-detonate.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hero Resource</th>
+                <th>GDevelop Variable Path</th>
+                <th class="num-cell">Start</th>
+                <th>Function</th>
+                <th>Drain / Failure Trigger</th>
+                <th>Low-State Penalty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Credibility</strong><br><span class="helper">Room Standing</span></td>
+                <td class="mono">Global HeroStats.credibility</td>
+                <td class="num-cell">100</td>
+                <td>Determines whether Neutral Arbiters and hosts side with you on public reveals.</td>
+                <td>Public blunders, unbacked accusations, or unchecked Villain Consensus.</td>
+                <td><strong>At 0:</strong> Security/hosts politely expel you (Instant Loss).</td>
+              </tr>
+              <tr>
+                <td><strong>Composure</strong><br><span class="helper">Nerve</span></td>
+                <td class="mono">Global HeroStats.composure</td>
+                <td class="num-cell">100</td>
+                <td>Unlocks calm, surgical dialogue lines and keeps your tone unreadable.</td>
+                <td>Being gaslit, ambushed by Accomplices, or hitting a Pivot Script.</td>
+                <td><strong>&lt; 30:</strong> Locks subtle Yarn options, feeding Instability Frame. <strong>At 0:</strong> Meltdown (Loss).</td>
+              </tr>
+              <tr>
+                <td><strong>Trust</strong><br><span class="helper">Ally Bonds</span></td>
+                <td class="mono">Global HeroStats.trust</td>
+                <td class="num-cell">70</td>
+                <td>Funds Ally delegations (side-room checks, courier verification, witness anchoring).</td>
+                <td>Ignoring an Ally under attack or dragging them into a failed public gamble.</td>
+                <td><strong>&lt; 25:</strong> Allies refuse to vouch during public exposes or exit venue.</td>
+              </tr>
+              <tr>
+                <td><strong>Time</strong><br><span class="helper">Beats Left</span></td>
+                <td class="mono">Scene MatchState.beatsLeft</td>
+                <td class="num-cell">20</td>
+                <td>Hard countdown forcing triage before The Toast.</td>
+                <td>Chasing Phantom Deadlines, leaving main floor, repeating failed checks.</td>
+                <td><strong>At 0:</strong> All remaining uncountered Paths auto-detonate simultaneously.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2B. 5-Scene Roster + 8-Layer Stack -->
+      <div class="split-5-7" style="margin-bottom: var(--space-lg);">
+        <div class="layer-white">
+          <span class="label">5-Scene Project Roster</span>
+          <h3 class="subhead-title" style="margin: var(--space-xs) 0 var(--space-sm);">Scene Transition Architecture</h3>
+          <div class="pick-list" id="scene-roster-list"></div>
+          <div id="scene-detail-panel" class="layer" style="margin-top: var(--space-md);"></div>
+        </div>
+
+        <div class="layer-white">
+          <span class="label">VenueScene 8-Layer Stack (Top → Bottom Render Order)</span>
+          <h3 class="subhead-title" style="margin: var(--space-xs) 0 var(--space-sm);">Layer Isolation &amp; Input Swallowing</h3>
+          <div class="pick-list" id="layer-stack-list"></div>
+          <div id="layer-detail-panel" class="layer" style="margin-top: var(--space-md);"></div>
+        </div>
+      </div>
+
+      <!-- 2C. Modular Architecture Deep-Dive Switcher -->
+      <div class="layer-white">
+        <div class="tab-bar" role="tablist" aria-label="GDevelop architecture modules">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" onclick="switchArchTab('layouts', this)">External Layouts &amp; Events</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="switchArchTab('prefabs', this)">Custom Objects &amp; Extensions</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="switchArchTab('json', this)">Data-Driven JSON Spine</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" onclick="switchArchTab('yarn', this)">Yarn Spinner &amp; Gamepad Parity</button>
+        </div>
+
+        <div id="arch-tab-layouts" class="arch-tab-panel">
+          <div class="split-7-5">
+            <div>
+              <span class="label">6 Modular External Event Sheets</span>
+              <div class="table-wrap" style="margin-top: var(--space-sm);">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>External Event Sheet</th>
+                      <th>Primary Responsibility</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="mono">EVT_SetupAndReset</td><td>Parses JSON definitions, assigns randomized Decoy/Accomplice slots, binds NPC instances to Cast entries.</td></tr>
+                    <tr><td class="mono">EVT_InputAndGamepad</td><td>Controller stick/D-pad mapping, context switching, Whisper vs. Public toggle, quick-wheel actions.</td></tr>
+                    <tr><td class="mono">EVT_DialogueBridge</td><td>Embedded Yarn Spinner lifecycle, custom <code>&lt;&lt;command&gt;&gt;</code> router, dialogue-to-variable sync.</td></tr>
+                    <tr><td class="mono">EVT_DirectorAI</td><td>4-state Narrative Path machine, Conflict Budget queue, Beat ticks, Cross-Path Synergy triggers.</td></tr>
+                    <tr><td class="mono">EVT_ThreadWebUI</td><td>Renders discovered Claims, dashed red Contradiction links, and Pivot lock icons on Thread Web overlay.</td></tr>
+                    <tr><td class="mono">EVT_AudioAndLights</td><td>Ambient chatter swell, string tension stems as Paths approach bait, 2D spotlight transitions, rumble pulses.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div style="display: grid; gap: var(--space-md);">
+              <div class="layer">
+                <span class="label">External Layouts (Venue Decoupling)</span>
+                <ul style="margin: var(--space-sm) 0 0; padding-left: 1.25rem; font-size: 0.875rem;">
+                  <li><span class="mono">Layout_GalaHall</span> — Vertical Slice: Main Floor, Balcony, Refreshments Bar, Side Corridor.</li>
+                  <li><span class="mono">Layout_RoyalCourt</span> — Noble science-fantasy court reskin.</li>
+                  <li><span class="mono">Layout_CorporateSummit</span> — Modern corporate summit reskin.</li>
+                  <li><span class="mono">Layout_SharedHUD</span> — Reusable fixed-camera HUD meters &amp; Beat clock.</li>
+                </ul>
+              </div>
+              <div class="notice is-warning">
+                <i data-lucide="alert-triangle" aria-hidden="true"></i>
+                <div>
+                  <strong>External Layout Picking Gotcha:</strong> When loading objects via <em>Create objects from an external layout</em>, newly created instances <strong>cannot be targeted inside the exact same event</strong>. Always place initial variable assignments, role linking, and spawn animations inside a <strong>sub-event</strong> directly beneath the creation event.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="arch-tab-prefabs" class="arch-tab-panel" style="display: none;">
+          <div class="split-7-5">
+            <div style="display: grid; gap: var(--space-md);">
+              <div class="layer">
+                <span class="label">Custom Objects (Prefabs) &amp; Variants</span>
+                <p class="helper" style="margin: var(--space-xs) 0 var(--space-sm);">Note: 2D and 3D child objects cannot be mixed inside a single custom object. Object Groups: <span class="mono">AllNPCs</span>, <span class="mono">ZoneTriggers</span>, <span class="mono">OcclusionWalls</span>.</p>
+                <div style="display: grid; gap: var(--space-sm);">
+                  <div class="layer-white">
+                    <strong>NPCActor</strong> <span class="tag tag-neutral">6 Variants: Villain, Decoy, Accomplice, Ally, Arbiter, Neutral</span>
+                    <p class="helper" style="margin-top: var(--space-xs);">Children: Body sprite, floor shadow, colored rumor ring, status alert badge (?, !, clock), speech indicator. Exposed actions: <span class="mono">SetRumorState(stateName)</span>, <span class="mono">PulseAlert(color)</span>, <span class="mono">MarkFlipped(bool)</span>.</p>
+                  </div>
+                  <div class="layer-white">
+                    <strong>ChoiceDialogPanel</strong> <span class="tag">Interface element behavior</span>
+                    <p class="helper" style="margin-top: var(--space-xs);">Children: Frame panel, portrait sprite, speaker nameplate, Rich/Bitmap Text line box, option list cursor. Swallows input so clicks/stick never leak into roaming underneath.</p>
+                  </div>
+                  <div class="layer-white">
+                    <strong>ResourceMeter</strong> <span class="tag tag-positive">3 Variants: Credibility, Composure, Trust</span>
+                    <p class="helper" style="margin-top: var(--space-xs);">Smoothly interpolates value deltas via built-in Tween behavior.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <span class="label">GDevelop 5.7 Extensions &amp; Built-Ins</span>
+              <div class="table-wrap" style="margin-top: var(--space-sm);">
+                <table>
+                  <thead>
+                    <tr><th>Extension / Built-In</th><th>Status</th><th>Counterplot Role</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Dialogue Tree (Yarn Spinner)</strong></td><td><span class="tag tag-positive">Official</span></td><td>Branching dialogues, conditionals, state persistence, custom commands.</td></tr>
+                    <tr><td><strong>Gamepads (controllers)</strong></td><td><span class="tag tag-positive">Reviewed</span></td><td>Xbox/PS/Steam/HID input, 2D Mapper, <span class="mono">StickAngle</span>, vibration.</td></tr>
+                    <tr><td><strong>Array tools</strong></td><td><span class="tag tag-positive">Reviewed</span></td><td>Shuffle accomplice pool, random gap selection, queue splice.</td></tr>
+                    <tr><td><strong>Advanced structure tools</strong></td><td><span class="tag tag-warning">Experimental</span></td><td>Deep copy of <span class="mono">Paths</span> templates, sorting <span class="mono">Clues</span> by <span class="mono">pathId</span>.</td></tr>
+                    <tr><td><strong>2D Lighting &amp; Shaders</strong></td><td><span class="tag">5.7 (14× faster)</span></td><td>Room warmth shifting cooler/sharper as Paths near bait / Toast.</td></tr>
+                    <tr><td><strong>Save States &amp; MCP Agent</strong></td><td><span class="tag">Built-In</span></td><td>Live inspection &amp; automated verification of Credibility=0 failure.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="arch-tab-json" class="arch-tab-panel" style="display: none;">
+          <div class="split-5-7">
+            <div>
+              <span class="label">Modular Narrative Paths (paths_data.json)</span>
+              <p class="helper" style="margin: var(--space-xs) 0 var(--space-sm);">Loaded at startup via <span class="mono">gdjs.evtTools.network.jsonToVariableStructure(jsonStr, variable)</span>. Select a Path to inspect its JSON spine.</p>
+              <div class="pick-list" id="json-path-list"></div>
+              <div class="layer" style="margin-top: var(--space-md);">
+                <span class="label">GDevelop Variable Scopes</span>
+                <ul style="margin: var(--space-xs) 0 0; padding-left: 1.25rem; font-size: 0.8125rem;">
+                  <li><strong>Global:</strong> <span class="mono">GameConfig</span>, <span class="mono">HeroStats</span>, <span class="mono">DialogueSaveBlob</span>, <span class="mono">RunLog[]</span>, <span class="mono">GlobalFlags</span></li>
+                  <li><strong>Scene (VenueScene):</strong> <span class="mono">MatchState</span>, <span class="mono">Paths[]</span>, <span class="mono">Cast{}</span>, <span class="mono">Clues[]</span>, <span class="mono">DirectorQueue[]</span></li>
+                  <li><strong>Object (NPCActor):</strong> <span class="mono">npcId</span>, <span class="mono">role</span>, <span class="mono">zoneId</span>, <span class="mono">dialogueBranch</span>, <span class="mono">flipped</span>, <span class="mono">rumorLevel</span>, <span class="mono">hasUnscriptedTell</span></li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <span class="label">Live JSON Schema Inspector (0-Indexed Array of Structures)</span>
+              <pre class="code-well" id="json-path-code" style="margin-top: var(--space-sm);"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div id="arch-tab-yarn" class="arch-tab-panel" style="display: none;">
+          <div class="split-7-5">
+            <div style="display: grid; gap: var(--space-md);">
+              <div>
+                <span class="label">Gamepad-First Parity Matrix (EVT_InputAndGamepad)</span>
+                <div class="table-wrap" style="margin-top: var(--space-sm);">
+                  <table>
+                    <thead>
+                      <tr><th>Action</th><th>Gamepad</th><th>Keyboard / Mouse</th><th>Context Behavior</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Move / Navigate</td><td class="mono">Left Stick / D-Pad</td><td class="mono">WASD / Arrows</td><td>Roam avatar; cycle Yarn options; move Thread Web focus.</td></tr>
+                      <tr><td>Interact / Confirm</td><td class="mono">A / Cross</td><td class="mono">E / Enter / Click</td><td>Start NPC talk, <span class="mono">CompleteClippedTextScrolling</span>, confirm option.</td></tr>
+                      <tr><td>Cancel / Back</td><td class="mono">B / Circle</td><td class="mono">Esc / Right Click</td><td>Closes Thread Web or Pause modal without consuming a Beat.</td></tr>
+                      <tr><td>Whisper vs. Public</td><td class="mono">X / Square</td><td class="mono">Q</td><td>Switches <span class="mono">MatchState.dialogueMode</span> (amber vs. crimson badge).</td></tr>
+                      <tr><td>Delegate / Expose</td><td class="mono">Y / Triangle</td><td class="mono">F</td><td>Quick radial wheel near Ally/Villain (costs Trust or Two-Key check).</td></tr>
+                      <tr><td>Thread Web Overlay</td><td class="mono">LB / RB</td><td class="mono">Tab</td><td>Toggles conspiracy map (pauses NPC roaming while open).</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="notice">
+                <i data-lucide="terminal" aria-hidden="true"></i>
+                <div>
+                  <strong>Strict Yarn Naming Rule:</strong> Node titles may contain <strong>only letters a–Z and numbers 0–9</strong> (no spaces, dashes, or underscores—e.g. <span class="mono">PhantomSpouseAccA1</span>, never <span class="mono">phantom_spouse-acc_a1</span>). Linking to an empty or nonexistent node crashes the extension.
+                </div>
+              </div>
+            </div>
+            <div>
+              <span class="label">Sample Yarn Node &amp; Custom Command Bridge</span>
+              <pre class="code-well" style="margin-top: var(--space-sm);">title: PhantomSpouseAccA1
+tags: path_phantomspouse
+---
+&lt;&lt;setSpeaker "n2" "Accomplice — Waitlist Attendant"&gt;&gt;
+&lt;&lt;if $n2Questioned is true&gt;&gt;
+    They really make a charming pair, don't they?
+    [[Leave gracefully|EndNode]]
+&lt;&lt;else&gt;&gt;
+    Met in autumn, ring straight from the capital!
+    &lt;&lt;if $dialogueMode is "whisper"&gt;&gt;
+        [[Ask privately: Dog's name?|PSAccA1PetName]]
+    &lt;&lt;else&gt;&gt;
+        [[Ask loudly: What's their pet's name?|PSAccA1PublicTrap]]
+    &lt;&lt;endif&gt;&gt;
+&lt;&lt;endif&gt;&gt;
+===</pre>
+              <p class="helper" style="margin-top: var(--space-sm);">
+                Expressions synced via <span class="mono">EVT_DialogueBridge</span>: <span class="mono">IsDialogueRunning</span>, <span class="mono">CommandParameter(0/1)</span>, <span class="mono">VerticalOptionsList("&gt; ")</span>, <span class="mono">SetNumberVariable</span>, <span class="mono">SaveState</span> → <span class="mono">DialogueSaveBlob</span>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE DIRECTOR AI & TWO-KEY REVEAL SANDBOX -->
+    <section id="sec-director" aria-labelledby="h-director">
+      <div class="section-head">
+        <div>
+          <span class="label">Interactive Simulation · EVT_DirectorAI</span>
+          <h2 id="h-director" class="headline section-title"><strong>Director AI</strong> Conflict Budget &amp; Two-Key Reveal Sandbox</h2>
+        </div>
+        <div class="section-head-meta">
+          <button type="button" class="btn btn-primary btn-compact" onclick="simAdvanceBeat()" id="btn-sim-beat">
+            <i data-lucide="play" aria-hidden="true"></i>
+            Advance Beat (+1)
+          </button>
+          <button type="button" class="btn btn-secondary btn-compact" onclick="simToggleMode()" id="btn-sim-mode">
+            Mode: WHISPER
+          </button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="simToggleZone()" id="btn-sim-zone">
+            Zone: MainFloor
+          </button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="simReset()">
+            Reset Run
+          </button>
+        </div>
+      </div>
+
+      <div class="split-8-4">
+        <div style="display: grid; gap: var(--space-md);">
+          <!-- Live HeroStats & MatchState bar -->
+          <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));">
+            <div class="layer">
+              <span class="label">Credibility</span>
+              <div class="key-value" id="sim-cred" style="font-size: 1.5rem;">100</div>
+              <div class="meter-track"><div class="meter-fill" id="sim-cred-bar" style="width: 100%;"></div></div>
+            </div>
+            <div class="layer">
+              <span class="label">Composure</span>
+              <div class="key-value" id="sim-comp" style="font-size: 1.5rem;">100</div>
+              <div class="meter-track"><div class="meter-fill" id="sim-comp-bar" style="width: 100%;"></div></div>
+            </div>
+            <div class="layer">
+              <span class="label">Trust</span>
+              <div class="key-value" id="sim-trust" style="font-size: 1.5rem;">70</div>
+              <div class="meter-track"><div class="meter-fill is-positive" id="sim-trust-bar" style="width: 70%;"></div></div>
+            </div>
+            <div class="layer">
+              <span class="label">Beats Left / Phase</span>
+              <div class="key-value" id="sim-beats" style="font-size: 1.5rem;">20</div>
+              <span class="tag" id="sim-phase-tag">arrival</span>
+            </div>
+          </div>
+
+          <div id="sim-outcome-banner" class="notice">
+            <i data-lucide="activity" aria-hidden="true"></i>
+            <span id="sim-outcome-text">Conflict Budget active: max 1 Bait and 1 Detonate per Beat. Overflow pushes to DirectorQueue.</span>
+          </div>
+
+          <!-- Active Paths Table / Interactive Cards -->
+          <div id="sim-paths-container" class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));"></div>
+        </div>
+
+        <aside style="display: grid; gap: var(--space-md);">
+          <div class="layer">
+            <span class="label">DirectorQueue (Deferred Escalations)</span>
+            <p class="helper" style="margin-top: var(--space-xs);">Drains oldest item at Beat start before advancing timer-expired Paths (1 Beat triage window).</p>
+            <div id="sim-queue-box" style="margin-top: var(--space-sm); display: flex; flex-wrap: wrap; gap: var(--space-xs);"></div>
+          </div>
+
+          <div class="layer">
+            <span class="label">Cross-Path Synergies</span>
+            <ul id="sim-synergy-list" style="margin: var(--space-sm) 0 0; padding-left: 1.15rem; font-size: 0.8125rem; display: grid; gap: var(--space-xs);"></ul>
+          </div>
+
+          <div class="layer">
+            <span class="label">RunLog (Event Audit)</span>
+            <div id="sim-log-box" style="margin-top: var(--space-sm); max-height: 240px; overflow-y: auto; display: grid; gap: var(--space-xs); font-size: 0.8125rem;"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DISCOVERY & DELIVERY FRAMEWORKS -->
+    <section id="sec-discovery" aria-labelledby="h-discovery">
+      <div class="section-head">
+        <div>
+          <span class="label">Product &amp; Process Frameworks</span>
+          <h2 id="h-discovery" class="headline section-title"><strong>Dual-Track Agile</strong>, Double Diamond &amp; Opportunity Solution Tree</h2>
+        </div>
+        <span class="tag">Product Trio: PM · Lead Designer · Lead Engineer</span>
+      </div>
+
+      <!-- Framework comparison table -->
+      <div class="layer-white" style="margin-bottom: var(--space-lg);">
+        <span class="label">Lifecycle Integration Matrix</span>
+        <div class="table-wrap" style="margin-top: var(--space-sm);">
+          <table>
+            <thead>
+              <tr>
+                <th>Methodology</th>
+                <th>Primary Objective</th>
+                <th>Operational Cadence</th>
+                <th>Team Topology</th>
+                <th>Counterplot Application</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Double Diamond</strong><br><span class="helper">British Design Council</span></td>
+                <td>Solve the right problem before building (“doing the right thing” vs. “doing the thing right”).</td>
+                <td>Discover (diverge) → Define (converge) → Develop (diverge) → Deliver (converge).</td>
+                <td>Cross-functional co-design &amp; sprint mini-diamonds.</td>
+                <td>Diverged across 5 Narrative Paths &amp; reskins; converged on Gala Hall vertical slice &amp; Two-Key rule.</td>
+              </tr>
+              <tr>
+                <td><strong>Dual-Track Agile</strong><br><span class="helper">OAK’S LAB / Cagan &amp; Patton</span></td>
+                <td>Prevent shipping unvalidated features at high velocity; Discovery runs 1 sprint ahead.</td>
+                <td>Foundation Phase (2–8 wks pure discovery) + parallel Discovery &amp; Delivery tracks.</td>
+                <td>Discovery (Product/Design/Tech Leads) + Delivery (Tech Lead/Eng/QA).</td>
+                <td>Playtest Yarn nodes &amp; Whisper/Public hesitation on Sprint N+1 while building GDevelop systems in Sprint N.</td>
+              </tr>
+              <tr>
+                <td><strong>Continuous Discovery</strong><br><span class="helper">Teresa Torres (OST)</span></td>
+                <td>Drive continuous outcomes via weekly customer touchpoints &amp; assumption tests.</td>
+                <td>Weekly micro-cycles mapping Outcome → Opportunities → 3+ Solutions → Experiments.</td>
+                <td>Integrated Product Trio sharing one mental model.</td>
+                <td>Weekly playtest sessions verifying hesitation when <span class="mono">pivotBlocked == false</span> before locking UI polish.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OST + Dan Olsen Opportunity Score Calculator -->
+      <div class="split-7-5">
+        <div class="layer-white">
+          <span class="label">Counterplot Opportunity Solution Tree (OST)</span>
+          <h3 class="subhead-title" style="margin: var(--space-xs) 0 var(--space-sm);">Outcome → Opportunities → 3+ Solutions → Assumption Tests</h3>
+          <div class="notice is-positive" style="margin-bottom: var(--space-md);">
+            <i data-lucide="target" aria-hidden="true"></i>
+            <div>
+              <strong>Desired Outcome (Root Metric):</strong> Players visibly hesitate before pressing <em>Speak Up (Public)</em> on a confirmed contradiction when <span class="mono">ThreadWeb.pivotBlocked == false</span>, achieving &gt;75% comprehension of Two-Key Reveals in 20–30 min vertical slice playtests.
+            </div>
+          </div>
+          <div id="ost-tree-container" style="display: grid; gap: var(--space-sm);"></div>
+        </div>
+
+        <aside class="layer">
+          <span class="label">Dan Olsen Opportunity Score Calculator</span>
+          <h3 class="subhead-title" style="margin: var(--space-xs) 0 var(--space-xs);">Score = Importance × (1 − Satisfaction)</h3>
+          <p class="helper" style="margin-bottom: var(--space-md);">Adjust normalized 0.00–1.00 customer survey/playtest weights to prioritize which OST branch enters the Discovery backlog first.</p>
+
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="field">
+              <label for="ost-opp-select">Select Target Opportunity</label>
+              <select id="ost-opp-select" class="select" onchange="loadOstOpportunity(this.value)"></select>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-xs);">
+                <label for="slider-importance" class="label">Importance (0.00 – 1.00)</label>
+                <span class="mono" id="val-importance">0.90</span>
+              </div>
+              <div class="form-grid">
+                <input type="range" id="slider-importance" min="0" max="1" step="0.05" value="0.90" oninput="syncImportanceFromSlider(this.value)" style="flex: 1;">
+                <input type="number" id="num-importance" class="input" min="0" max="1" step="0.05" value="0.90" oninput="syncImportanceFromNumber(this.value)" style="width: 88px; flex: 0 0 88px;">
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-xs);">
+                <label for="slider-satisfaction" class="label">Current Satisfaction (0.00 – 1.00)</label>
+                <span class="mono" id="val-satisfaction">0.25</span>
+              </div>
+              <div class="form-grid">
+                <input type="range" id="slider-satisfaction" min="0" max="1" step="0.05" value="0.25" oninput="syncSatisfactionFromSlider(this.value)" style="flex: 1;">
+                <input type="number" id="num-satisfaction" class="input" min="0" max="1" step="0.05" value="0.25" oninput="syncSatisfactionFromNumber(this.value)" style="width: 88px; flex: 0 0 88px;">
+              </div>
+            </div>
+
+            <div class="layer-white">
+              <span class="label">Computed Opportunity Score</span>
+              <div class="key-value" id="ost-computed-score">0.68</div>
+              <p class="helper" id="ost-priority-verdict">High Priority — Schedule Assumption Test in Sprint N+1 Discovery Track.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 5: W3C DESIGN TOKENS (DTCG 2025.10) & MODULAR RESKINNING -->
+    <section id="sec-tokens" aria-labelledby="h-tokens">
+      <div class="section-head">
+        <div>
+          <span class="label">W3C Design Tokens Format Module 2025.10 · Three-Tier Architecture</span>
+          <h2 id="h-tokens" class="headline section-title"><strong>Design Tokens</strong> &amp; Modular Venue Reskinning</h2>
+        </div>
+        <div class="section-head-meta">
+          <button type="button" class="btn btn-primary btn-compact" onclick="setVenueReskin('gala')" id="btn-reskin-gala">Layout_GalaHall</button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="setVenueReskin('court')" id="btn-reskin-court">Layout_RoyalCourt</button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="setVenueReskin('summit')" id="btn-reskin-summit">Layout_CorporateSummit</button>
+        </div>
+      </div>
+
+      <div class="split-7-5">
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="reskin-stage" id="reskin-preview-stage" data-venue="gala">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+              <span class="reskin-badge" id="reskin-venue-badge">Layout_GalaHall · Grounded Gala Thriller</span>
+              <span class="mono" id="reskin-mode-label">Semantic Theme Override: gala-evening</span>
+            </div>
+            <div class="reskin-card">
+              <span class="mono" style="opacity: 0.85;">comp.dialogPanel.speaker · {sys.color.accent.primary}</span>
+              <strong id="reskin-speaker-name" style="font-size: 1.125rem;">Lady Vance — Accomplice (Waitlist Attendant)</strong>
+              <p id="reskin-dialogue-line" style="margin: var(--space-xs) 0 0;">“Met in autumn, ring straight from the capital! Why quiz me in front of the room?”</p>
+              <div class="reskin-alert mono" style="margin-top: var(--space-xs);">
+                [comp.rumorRing.bait] → {sys.color.status.bait} · Pivot Warning: UNBLOCKED
+              </div>
+            </div>
+          </div>
+
+          <div class="layer">
+            <span class="label">Three-Tier Token Resolution Chain (Reference → System → Component)</span>
+            <p class="helper" style="margin: var(--space-xs) 0 var(--space-sm);">
+              Only the <strong>System (Semantic) tier</strong> mutates per venue reskin or dark/light mode. Reference primitives and Component bindings remain invariant across External Layouts and Style Dictionary exports.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tier</th><th>Token Path (<span class="mono">namespace.tier.category.role.state</span>)</th><th>Active Value / Alias</th></tr>
+                </thead>
+                <tbody id="token-chain-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: var(--space-md);">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+              <span class="label">W3C DTCG 2025.10 (.tokens.json)</span>
+              <button type="button" class="btn btn-secondary btn-compact" onclick="exportDtcgTokens()">Export .tokens.json</button>
+            </div>
+            <pre class="code-well" id="dtcg-json-preview"></pre>
+          </div>
+
+          <div class="layer">
+            <span class="label">DTCG Naming &amp; Circular Reference Linter</span>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div class="field">
+                <label for="token-lint-input">Test Token Name or Alias</label>
+                <input type="text" id="token-lint-input" class="input mono" value="cp.comp.rumorRing.color.bait.active" oninput="lintTokenName(this.value)">
+              </div>
+              <div id="token-lint-result" class="notice is-positive">
+                <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                <span>Valid DTCG identifier: no <code>{ } .</code> key errors, follows <code>namespace.tier.category.role.state</code>.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CONTINUOUS DELIVERY & MULTI-LAYER DEBT CONTROLS -->
+    <section id="sec-delivery" aria-labelledby="h-delivery">
+      <div class="section-head">
+        <div>
+          <span class="label">Continuous Delivery · CD4ML Gates · Multi-Layer Debt Taxonomy</span>
+          <h2 id="h-delivery" class="headline section-title"><strong>Continuous Delivery</strong> &amp; Technical / Cognitive / Intent Debt Controls</h2>
+        </div>
+        <span class="tag" id="debt-risk-badge">System Health: Guarded</span>
+      </div>
+
+      <!-- CD Pipeline & GDevelop Export Targets -->
+      <div class="layer" style="margin-bottom: var(--space-lg);">
+        <span class="label">Automated Deployment Pipeline &amp; GDevelop 5.7 Distribution Targets</span>
+        <div class="phase-strip" style="margin: var(--space-sm) 0 var(--space-md);">
+          <div class="phase-step">
+            <span class="label">Stage 1 · Commit</span>
+            <div class="subhead-title" style="font-size: 0.95rem;">JSON &amp; Yarn Lint</div>
+            <p class="helper">Validate <span class="mono">paths_data.json</span> schema, Yarn <span class="mono">[a-Z0-9]</span> titles, and DTCG token references.</p>
+          </div>
+          <div class="phase-step">
+            <span class="label">Stage 2 · Automated Test</span>
+            <div class="subhead-title" style="font-size: 0.95rem;">MCP State Check</div>
+            <p class="helper">Verify Credibility=0 expulsion, <span class="mono">DirectorQueue</span> drain, and Two-Key Pivot trigger.</p>
+          </div>
+          <div class="phase-step">
+            <span class="label">Stage 3 · AI Gate</span>
+            <div class="subhead-title" style="font-size: 0.95rem;">Human Review</div>
+            <p class="helper">Product Trio validates synthesized playtest transcripts &amp; accessibility contrast (≥4.5:1).</p>
+          </div>
+          <div class="phase-step">
+            <span class="label">Stage 4 · Export</span>
+            <div class="subhead-title" style="font-size: 0.95rem;">Desktop &amp; HTML5</div>
+            <p class="helper">Reverse-DNS <span class="mono">com.studio.counterplot</span>; Linux AppImage, Win/Mac, HTML5 <span class="mono">index.html</span>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Layer Debt Taxonomy + AI Literacy Governance Checklists -->
+      <div class="split-7-5">
+        <div class="layer-white">
+          <span class="label">3-Layer System Health Controls (Storey / Fowler)</span>
+          <h3 class="subhead-title" style="margin: var(--space-xs) 0 var(--space-sm);">Mitigating Technical, Cognitive &amp; Intent Debt</h3>
+          <p class="helper" style="margin-bottom: var(--space-md);">Toggle implemented engineering and AI-governance safeguards. Updates the dashboard's System Health KPI and persists across sessions.</p>
+          <div id="debt-controls-container" style="display: grid; gap: var(--space-md);"></div>
+        </div>
+
+        <aside style="display: grid; gap: var(--space-md);">
+          <div class="layer">
+            <span class="label">AI-Augmented Team Governance (LoopStudio / Eleken)</span>
+            <h3 class="subhead-title" style="margin: var(--space-xs) 0 var(--space-sm);">Guarding Against System 3 Cognitive Surrender</h3>
+            <div id="ai-governance-list" class="task-list"></div>
+          </div>
+
+          <div class="layer">
+            <span class="label">Technical Debt Quadrant &amp; 4-Phase Scale Posture</span>
+            <p class="helper" style="margin-top: var(--space-xs);">Counterplot sits in <strong>Phase 1 (Experimenting) → Phase 2 (Getting Traction)</strong>: semi-functional prototype transitioning to core modular foundations (<span class="mono">ExternalEvents</span>, <span class="mono">paths_data.json</span>, CI verification) while keeping deliberate, prudent shortcuts documented in ADRs.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCE ATTRIBUTION -->
+    <footer style="border-top: var(--rule); padding-top: var(--space-md); padding-bottom: var(--space-lg);">
+      <span class="label">Sources &amp; Grounding</span>
+      <p class="helper" style="margin-top: var(--space-xs); max-width: 90ch;">
+        Built from the <em>Counterplot — GDevelop 5 Game Design Document</em> (GDevelop 5.7 architecture, Yarn Spinner, Gamepads extension), W3C Design Tokens Community Group Format Module 2025.10 (with Cloudscape, Serendie, Pegasus, and Maxime Breynat 3-tier token guides), Leanlab &amp; Splunk Double Diamond guides, OAK'S LAB &amp; Productboard Dual-Track Agile guides, Teresa Torres &amp; Product Talk Opportunity Solution Tree (with Dan Olsen Opportunity Score), Martin Fowler's Continuous Delivery, CD4ML, Bottleneck #01: Tech Debt, and April 2026 Fragments (Margaret-Anne Storey's 3-layer debt taxonomy &amp; System 3 cognition), plus Eleken, LoopStudio, and N-iX 2026 AI product design workflows.
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       1. GROUNDED DATA DEFINITIONS (Template literals for safe escaping)
+       ========================================================================= */
+    const DEFAULT_SPRINTS = [
+      {
+        id: 1,
+        name: `Sprint 1 — Core Arena`,
+        focus: `VenueScene, Layout_GalaHall, NPCActor prefab, Gamepads 2D Mapper, Beat clock.`,
+        exitCriteria: `Player moves across 4 zones on controller; beatsLeft ticks and updates Phase banner.`,
+        discoveryAhead: `Validate 4-zone parlor pacing & rumor-ring readability on paper/low-fi map.`,
+        tasks: [
+          { id: `s1-t1`, owner: `Tech Lead`, title: `Configure BootScene & VenueScene with 8-layer stack + Y-sorting on ActorsAndProps`, done: false },
+          { id: `s1-t2`, owner: `Design Lead`, title: `Build Layout_GalaHall External Layout (Main Floor, Balcony, Bar, Corridor) + sub-event spawn`, done: false },
+          { id: `s1-t3`, owner: `Tech Lead`, title: `Create NPCActor Custom Object (6 variants) & ResourceMeter with Tween interpolation`, done: false },
+          { id: `s1-t4`, owner: `QA / Playtest`, title: `Bind Gamepads 2D Mapper + Top-down movement; verify beatsLeft ticks 20→0 across 4 Phases`, done: false }
+        ]
+      },
+      {
+        id: 2,
+        name: `Sprint 2 — Yarn & Data Spine`,
+        focus: `paths_data.json loader, EVT_DialogueBridge, ChoiceDialogPanel (Interface element), Clues array.`,
+        exitCriteria: `Question 2 Accomplices on unscripted gaps; contradiction snaps live onto Thread Web.`,
+        discoveryAhead: `Test Whisper vs. Public comprehension with 5 playtesters before locking Thread Web UI.`,
+        tasks: [
+          { id: `s2-t1`, owner: `Tech Lead`, title: `Load paths_data.json into Scene Paths[] via gdjs.evtTools.network.jsonToVariableStructure`, done: false },
+          { id: `s2-t2`, owner: `Design Lead`, title: `Author Yarn nodes (a–Z/0–9 titles only) for phantom_spouse & poisoned_credit + custom <<commands>>`, done: false },
+          { id: `s2-t3`, owner: `Tech Lead`, title: `Attach Interface element behavior to ChoiceDialogPanel & build EVT_ThreadWebUI Shape Painter links`, done: false },
+          { id: `s2-t4`, owner: `QA / Playtest`, title: `Verify CompleteClippedTextScrolling & live red dashed contradiction snap on Thread Web`, done: false }
+        ]
+      },
+      {
+        id: 3,
+        name: `Sprint 3 — Director & Two-Key Loop`,
+        focus: `EVT_DirectorAI, Conflict Budget queue, Else transitions, synergies, ToastClimaxScene.`,
+        exitCriteria: `Both Clean Bust and Triggered Pivot execute distinctly; loss conditions fire cleanly.`,
+        discoveryAhead: `Measure whether players visibly hesitate before Public Expose when pivotBlocked == false.`,
+        tasks: [
+          { id: `s3-t1`, owner: `Tech Lead`, title: `Implement 4-state machine (seed→corroborate→bait→detonate) with Else logic & Conflict Budget`, done: false },
+          { id: `s3-t2`, owner: `Tech Lead`, title: `Wire DirectorQueue drain at Beat start + 4 Cross-Path Synergy conditions`, done: false },
+          { id: `s3-t3`, owner: `Design Lead`, title: `Implement Two-Key Reveal resolution table (Clean Bust vs. Triggered Pivot vs. Unbacked Accusation)`, done: false },
+          { id: `s3-t4`, owner: `QA / Playtest`, title: `Run automated MCP verification for Credibility=0 expulsion, Composure=0 meltdown & ToastClimaxScene`, done: false }
+        ]
+      },
+      {
+        id: 4,
+        name: `Sprint 4 — Juice & Full Roster`,
+        focus: `2D lighting cues, audio swells, rumble pulses, add borrowed_proxy & phantom_deadline, reskin test.`,
+        exitCriteria: `Complete 20–30 minute run playable start-to-finish on Desktop & HTML5 with save/continue.`,
+        discoveryAhead: `Audit DTCG semantic token swap across Layout_RoyalCourt & Layout_CorporateSummit.`,
+        tasks: [
+          { id: `s4-t1`, owner: `Tech Lead`, title: `Wire GDevelop 5.7 2D Lighting spotlights, EVT_AudioAndLights tension stems & controller rumble`, done: false },
+          { id: `s4-t2`, owner: `Design Lead`, title: `Enable borrowed_proxy & phantom_deadline paths + verify DialogueSaveBlob SaveState/LoadState`, done: false },
+          { id: `s4-t3`, owner: `Design Lead`, title: `Execute W3C DTCG reskin swap test with Layout_RoyalCourt External Layout`, done: false },
+          { id: `s4-t4`, owner: `QA / Playtest`, title: `Package Desktop (AppImage/Win/Mac) & HTML5 local folder; verify full 20–30 min run`, done: false }
+        ]
+      }
+    ];
+
+    const SCENE_ROSTER = [
+      {
+        id: `BootScene`,
+        purpose: `Loads JSON path definitions, verifies gamepad presence, restores saved states if continuing.`,
+        assets: `Hidden loader logic; initializes Global Variables (GameConfig, HeroStats, GlobalFlags) & Dialogue Tree seed data.`
+      },
+      {
+        id: `TitleScene`,
+        purpose: `Clean controller-navigable menu (New Evening, Continue Run, Case Difficulty, Controls).`,
+        assets: `Theme backdrop, animated 2D lights, MenuPanel custom object.`
+      },
+      {
+        id: `VenueScene`,
+        purpose: `Core playable arena containing all zones, NPCs, Director AI, Yarn dialogue, and Thread Web.`,
+        assets: `Dynamically spawns room layout via External Layout (e.g., Layout_GalaHall) + Layout_SharedHUD.`
+      },
+      {
+        id: `ToastClimaxScene`,
+        purpose: `Final Phase 4 arbitration sequence, evaluating surviving Paths and Arbiters at beatsLeft == 0.`,
+        assets: `Dramatic lighting preset, spotlight tween, final Yarn climax node evaluating detonatedCount.`
+      },
+      {
+        id: `SummaryScene`,
+        purpose: `Post-run debrief: clean busts, triggered pivots, missed clues, replay with new seed.`,
+        assets: `Summary table built dynamically from Global RunLog array of structures.`
+      }
+    ];
+
+    const LAYER_STACK = [
+      { name: `PauseModal`, order: `8 (Top)`, contents: `Resume, Controls Reference, Save Run State, Quit to Title.`, notes: `Uses built-in Interface element behavior so input never leaks below.` },
+      { name: `ThreadWebOverlay`, order: `7`, contents: `Toggleable node-and-edge conspiracy map connecting NPCs, Claims, Contradictions, and Pivot warnings.`, notes: `Toggled with LB/RB (or Tab); pauses NPC roaming while active.` },
+      { name: `DialogueOverlay`, order: `6`, contents: `ChoiceDialogPanel custom object (speaker portrait, Rich/Bitmap Text, choice cursor).`, notes: `Uses Interface element behavior to swallow roaming clicks/stick input.` },
+      { name: `HUDLayer`, order: `5`, contents: `Credibility/Composure/Trust bars, Beat clock, Phase banner, Whisper/Public toggle badge.`, notes: `Fixed camera; responds cleanly across aspect ratios.` },
+      { name: `DiegeticSignals`, order: `4`, contents: `Rumor drift rings, NPC glance cones, watch-check icons, zone heat halos.`, notes: `Driven directly by each Path's state (seed / corroborate / bait / detonate).` },
+      { name: `Lighting2D`, order: `3`, contents: `Dynamic 2D lights around chandeliers, Balcony moonlight, and spotlight focus on active dialogue.`, notes: `Benefits directly from GDevelop 5.7's 14× faster 2D lighting engine.` },
+      { name: `ActorsAndProps`, order: `2`, contents: `Player avatar, NPCActor instances, tables, doors, pillars.`, notes: `Y-sorted each frame for crisp top-down depth.` },
+      { name: `FloorAndWalls`, order: `1 (Bottom)`, contents: `Tilemap/Sprite venue floor, zone boundary decals, collision walls.`, notes: `Build maps in LDtk or Tiled via GDevelop Tilemap support for fast reskins.` }
+    ];
+
+    const PATHS_JSON_DATA = [
+      {
+        pathId: `phantom_spouse`,
+        title: `The Phantom Spouse`,
+        active: true,
+        state: `seed`,
+        beatTimer: 3,
+        villainId: `v1`,
+        decoyId: `n4`,
+        accomplices: [`n2`, `n6`, `n9`],
+        scriptedFacts: [`met_in_autumn`, `ring_from_capital`],
+        unscriptedGaps: [`pet_name`, `honeymoon_city`, `who_toasted`],
+        contradictionsFound: 0,
+        contradictionsNeeded: 2,
+        pivotBlocked: false,
+        detonated: false,
+        busted: false,
+        pivotLine: `It is a protective cover story for a sensitive matter, and frankly it is alarming how hard you dug into our private life.`
+      },
+      {
+        pathId: `poisoned_credit`,
+        title: `The Poisoned Credit`,
+        active: true,
+        state: `seed`,
+        beatTimer: 4,
+        villainId: `v2`,
+        decoyId: ``,
+        accomplices: [`n3`, `n7`],
+        scriptedFacts: [`joint_save_claim`],
+        unscriptedGaps: [`dispatch_timestamp`, `backup_witness`],
+        contradictionsFound: 0,
+        contradictionsNeeded: 1,
+        pivotBlocked: false,
+        detonated: false,
+        busted: false,
+        pivotLine: `I never meant to undercut their achievement. I only worried how stretched thin they looked lately.`
+      },
+      {
+        pathId: `borrowed_proxy`,
+        title: `The Borrowed Proxy`,
+        active: false,
+        state: `seed`,
+        beatTimer: 3,
+        villainId: `v3`,
+        decoyId: `n8`,
+        accomplices: [`n5`],
+        scriptedFacts: [`private_side_deal_rumor`],
+        unscriptedGaps: [`canary_phrase`],
+        contradictionsFound: 0,
+        contradictionsNeeded: 1,
+        pivotBlocked: false,
+        detonated: false,
+        busted: false,
+        pivotLine: `I only passed that along so neither of you would get blindsided.`
+      },
+      {
+        pathId: `instability_frame`,
+        title: `The Instability Frame`,
+        active: true,
+        state: `corroborate`,
+        beatTimer: 99,
+        villainId: `v1`,
+        decoyId: ``,
+        accomplices: [`n2`, `n3`, `n6`],
+        scriptedFacts: [`rehearsed_concern`],
+        unscriptedGaps: [`arbiter_log`],
+        contradictionsFound: 0,
+        contradictionsNeeded: 2,
+        pivotBlocked: false,
+        detonated: false,
+        busted: false,
+        pivotLine: `Just gallows humor between worried colleagues.`
+      },
+      {
+        pathId: `phantom_deadline`,
+        title: `The Phantom Deadline`,
+        active: false,
+        state: `seed`,
+        beatTimer: 2,
+        villainId: `v2`,
+        decoyId: `n10`,
+        accomplices: [],
+        scriptedFacts: [`urgent_corridor_crisis`],
+        unscriptedGaps: [`courier_payer`],
+        contradictionsFound: 0,
+        contradictionsNeeded: 1,
+        pivotBlocked: false,
+        detonated: false,
+        busted: false,
+        pivotLine: `A harmless false alarm. Better safe than sorry.`
+      }
+    ];
+
+    const OST_OPPORTUNITIES = [
+      {
+        id: `opp-1`,
+        title: `“I don't realize an unblocked Pivot will flip the room against my true expose.”`,
+        importance: 0.90,
+        satisfaction: 0.25,
+        solutions: [
+          `Show a Shield lock icon on ThreadWebOverlay & pulsing amber warning before Public Expose`,
+          `Have Allies whisper a pre-expose readiness check when pivotBlocked == false`,
+          `Add a Two-Key preview badge inside ChoiceDialogPanel when hovering Speak Up (Public)`
+        ],
+        experiment: `Playtest 5 users with vs. without the Shield lock icon; success threshold ≥80% pause to cut off fallback excuse first.`
+      },
+      {
+        id: `opp-2`,
+        title: `“I lose track of which NPCs corroborated which rumor across 4 rooms.”`,
+        importance: 0.85,
+        satisfaction: 0.35,
+        solutions: [
+          `Color-coded DiegeticSignals floor rings & glance cones per Path`,
+          `ThreadWebOverlay dashed red contradiction connectors between NPCActor portraits`,
+          `Auto-tagged Yarn speaker colors (White narration, Teal Allies, Gold Arbiters, Coral Villains)`
+        ],
+        experiment: `Track time-to-identify contradiction in Mingling phase; target ≤12 seconds per Thread Web open.`
+      },
+      {
+        id: `opp-3`,
+        title: `“Too much text dialogue causes reading fatigue under Beat clock pressure.”`,
+        importance: 0.80,
+        satisfaction: 0.40,
+        solutions: [
+          `Instant typewriter skip via CompleteClippedTextScrolling on A / Confirm`,
+          `Diegetic watch-check & rumor ring visuals replacing prose notifications`,
+          `Concise 2-line Yarn beats with Whisper/Public split badges`
+        ],
+        experiment: `Measure dialogue skip rate & post-run recall of Villain Decoys across 20–30 min sessions.`
+      }
+    ];
+
+    const RESKIN_THEMES = {
+      gala: {
+        badge: `Layout_GalaHall · Grounded Gala Thriller`,
+        mode: `gala-evening`,
+        speaker: `Lady Vance — Accomplice (Waitlist Attendant)`,
+        line: `“Met in autumn, ring straight from the capital! Why quiz me in front of the room?”`,
+        sysBg: `#1e1820 ({ref.color.plum.900})`,
+        sysAccent: `#c98a4b ({ref.color.brass.500})`,
+        sysAlert: `#d44d5c ({ref.color.crimson.500})`,
+        dtcgJson: `{
+  "cp": {
+    "sys": {
+      "$extends": "{cp.ref}",
+      "color": {
+        "surface": { "venue": { "$type": "color", "$value": "{cp.ref.color.plum.900}" } },
+        "accent":  { "primary": { "$type": "color", "$value": "{cp.ref.color.brass.500}" } },
+        "status":  { "bait": { "$type": "color", "$value": "{cp.ref.color.crimson.500}" } }
+      }
+    },
+    "comp": {
+      "dialogPanel": { "bg": { "$type": "color", "$value": "{cp.sys.color.surface.venue}" } },
+      "rumorRing":   { "bait": { "$type": "color", "$value": "{cp.sys.color.status.bait}" } }
+    }
+  }
+}`
+      },
+      court: {
+        badge: `Layout_RoyalCourt · Noble Science-Fantasy Court`,
+        mode: `astral-court`,
+        speaker: `Archivist Orin — Accomplice (Protocol Herald)`,
+        line: `“Their star-signet was forged in the Outer Conclave—yet you question their oath?”`,
+        sysBg: `#111c2b ({ref.color.navy.900})`,
+        sysAccent: `#4aa3df ({ref.color.cerulean.400})`,
+        sysAlert: `#e06c75 ({ref.color.coral.500})`,
+        dtcgJson: `{
+  "cp": {
+    "sys": {
+      "$extends": "{cp.ref}",
+      "color": {
+        "surface": { "venue": { "$type": "color", "$value": "{cp.ref.color.navy.900}" } },
+        "accent":  { "primary": { "$type": "color", "$value": "{cp.ref.color.cerulean.400}" } },
+        "status":  { "bait": { "$type": "color", "$value": "{cp.ref.color.coral.500}" } }
+      }
+    },
+    "comp": {
+      "dialogPanel": { "bg": { "$type": "color", "$value": "{cp.sys.color.surface.venue}" } },
+      "rumorRing":   { "bait": { "$type": "color", "$value": "{cp.sys.color.status.bait}" } }
+    }
+  }
+}`
+      },
+      summit: {
+        badge: `Layout_CorporateSummit · Modern Corporate Summit`,
+        mode: `summit-daylight`,
+        speaker: `M. Alvarez — Accomplice (Chief of Staff)`,
+        line: `“The board deck was signed off Friday. Pressing that discrepancy in Q&A looks erratic.”`,
+        sysBg: `#f4f4f4 ({ref.color.gray.10})`,
+        sysAccent: `#0f62fe ({ref.color.blue.60})`,
+        sysAlert: `#da1e28 ({ref.color.red.60})`,
+        dtcgJson: `{
+  "cp": {
+    "sys": {
+      "$extends": "{cp.ref}",
+      "color": {
+        "surface": { "venue": { "$type": "color", "$value": "{cp.ref.color.gray.10}" } },
+        "accent":  { "primary": { "$type": "color", "$value": "{cp.ref.color.blue.60}" } },
+        "status":  { "bait": { "$type": "color", "$value": "{cp.ref.color.red.60}" } }
+      }
+    },
+    "comp": {
+      "dialogPanel": { "bg": { "$type": "color", "$value": "{cp.sys.color.surface.venue}" } },
+      "rumorRing":   { "bait": { "$type": "color", "$value": "{cp.sys.color.status.bait}" } }
+    }
+  }
+}`
+      }
+    };
+
+    const DEBT_CONTROLS = [
+      {
+        layer: `Technical Debt (Code & GDevelop Events)`,
+        items: [
+          { id: `td-1`, label: `All game logic isolated in 6 External Event Sheets; zero duplicated scene events`, done: false },
+          { id: `td-2`, label: `Sub-event picking enforced after every Create objects from External Layout action`, done: false },
+          { id: `td-3`, label: `Automated JSON/Yarn node title validator & MCP Credibility=0 check in CI pipeline`, done: false }
+        ]
+      },
+      {
+        layer: `Cognitive Debt (Shared Team Mental Model)`,
+        items: [
+          { id: `cd-1`, label: `Architecture Decision Records (ADRs) maintained for Director AI Conflict Budget & Else transitions`, done: false },
+          { id: `cd-2`, label: `System 2 review gate required on all AI-generated Yarn branches or JS helpers (no System 3 surrender)`, done: false },
+          { id: `cd-3`, label: `Cross-functional Product Trio walkthroughs keep PM, Design & Engineering fluent in Paths[] state`, done: false }
+        ]
+      },
+      {
+        layer: `Intent Debt (Artifacts, OST & DTCG Alignment)`,
+        items: [
+          { id: `id-1`, label: `DTCG 2025.10 token file synced with External Layouts so reskins never drift from code`, done: false },
+          { id: `id-2`, label: `Opportunity Solution Tree pruned weekly based on live playtest evidence (not feature wishlists)`, done: false }
+        ]
+      }
+    ];
+
+    const AI_GOVERNANCE_ITEMS = [
+      { id: `ai-1`, label: `Start with Workflow, Not Tools: map research & prototyping bottlenecks before rolling out AI`, done: false },
+      { id: `ai-2`, label: `Keep Critical Decisions Human: problem framing, Two-Key tension & product taste stay with designers`, done: false },
+      { id: `ai-3`, label: `Shared AI Literacy: team understands probabilistic outputs, hallucinations & context limits`, done: false },
+      { id: `ai-4`, label: `Governance Before Scaling: WCAG 4.5:1 contrast, IP/data privacy & approval gates documented`, done: false }
+    ];
+
+    /* =========================================================================
+       2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    let appState = {
+      sprints: JSON.parse(JSON.stringify(DEFAULT_SPRINTS)),
+      sprintFilter: `all`,
+      selectedScene: `BootScene`,
+      selectedLayer: `DialogueOverlay`,
+      selectedJsonPath: `phantom_spouse`,
+      reskinVenue: `gala`,
+      selectedOstId: `opp-1`,
+      ostImportance: 0.90,
+      ostSatisfaction: 0.25,
+      debtChecked: {},
+      aiGovChecked: {}
+    };
+
+    let simState = createInitialSimState();
+    let sprintChartInstance = null;
+
+    function createInitialSimState() {
+      return {
+        beatsLeft: 20,
+        credibility: 100,
+        composure: 100,
+        trust: 70,
+        dialogueMode: `whisper`,
+        currentZone: `MainFloor`,
+        directorQueue: [],
+        runLog: [`[Beat 20] Evening starts in Arrival phase. Conflict Budget: 1 Bait, 1 Detonate per Beat.`],
+        paths: JSON.parse(JSON.stringify(PATHS_JSON_DATA))
+      };
+    }
+
+    async function persistState(statusNote) {
+      const bannerText = document.getElementById(`persistence-status-text`);
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+          if (bannerText) {
+            bannerText.textContent = statusNote || `Workspace synced to notebookAppApi (${new Date().toLocaleTimeString()}).`;
+          }
+        } else if (bannerText) {
+          bannerText.textContent = statusNote || `Running in standalone preview mode (session state active in memory).`;
+        }
+      } catch (err) {
+        if (bannerText) {
+          bannerText.textContent = `State save warning: unable to persist right now.`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       3. RENDERING: SPRINT TRACKER & CHART
+       ========================================================================= */
+    function renderSprints() {
+      const container = document.getElementById(`sprint-cards-container`);
+      if (!container) return;
+
+      const filterBtns = [`all`, `1`, `2`, `3`, `4`];
+      filterBtns.forEach(function(key) {
+        const btn = document.getElementById(`filter-sprint-` + key);
+        if (btn) {
+          btn.className = appState.sprintFilter === key ? `btn btn-primary btn-compact` : `btn btn-ghost btn-compact`;
+        }
+      });
+
+      const visibleSprints = appState.sprints.filter(function(sp) {
+        return appState.sprintFilter === `all` || String(sp.id) === appState.sprintFilter;
+      });
+
+      let html = ``;
+      visibleSprints.forEach(function(sp) {
+        const total = sp.tasks.length;
+        const doneCount = sp.tasks.filter(function(t) { return t.done; }).length;
+        const isComplete = total > 0 && doneCount === total;
+        const isActive = !isComplete && doneCount > 0;
+        const cardClass = isComplete ? `sprint-card is-complete` : (isActive ? `sprint-card is-active` : `sprint-card`);
+        const tagClass = isComplete ? `tag tag-positive` : (isActive ? `tag` : `tag tag-neutral`);
+        const statusText = isComplete ? `Verified` : (isActive ? `In Progress` : `Planned`);
+
+        let tasksHtml = ``;
+        sp.tasks.forEach(function(t) {
+          const checkedAttr = t.done ? `checked` : ``;
+          const strikeStyle = t.done ? `text-decoration: line-through; color: var(--on-surface-variant);` : ``;
+          tasksHtml += `
+            <div class="task-row">
+              <input type="checkbox" class="task-check" id="chk-${t.id}" ${checkedAttr} onchange="toggleSprintTask(${sp.id}, '${t.id}')" aria-label="Mark deliverable ${t.title} complete">
+              <label for="chk-${t.id}" style="cursor: pointer; font-size: 0.875rem; ${strikeStyle}">${escapeHtml(t.title)}</label>
+              <span class="tag tag-neutral">${escapeHtml(t.owner)}</span>
+            </div>
+          `;
+        });
+
+        html += `
+          <article class="${cardClass}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm);">
+              <div>
+                <span class="label">Deliverables: ${doneCount} / ${total}</span>
+                <h3 class="subhead-title" style="margin-top: var(--space-xs);">${escapeHtml(sp.name)}</h3>
+              </div>
+              <span class="${tagClass}">${statusText}</span>
+            </div>
+            <p class="helper"><strong>Focus:</strong> ${escapeHtml(sp.focus)}</p>
+            <div class="layer-white" style="padding: var(--space-sm) var(--space-md);">
+              <span class="label">Exit Criteria</span>
+              <p style="margin: var(--space-xs) 0 0; font-size: 0.8125rem;">${escapeHtml(sp.exitCriteria)}</p>
+              <p class="helper" style="margin-top: var(--space-xs);"><strong>Discovery Ahead (N+1):</strong> ${escapeHtml(sp.discoveryAhead)}</p>
+            </div>
+            <div class="task-list">${tasksHtml}</div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateSprintKpisAndChart();
+    }
+
+    function updateSprintKpisAndChart() {
+      let totalTasks = 0;
+      let doneTasks = 0;
+      const labels = [];
+      const verifiedCounts = [];
+      const remainingCounts = [];
+
+      appState.sprints.forEach(function(sp) {
+        const t = sp.tasks.length;
+        const d = sp.tasks.filter(function(x) { return x.done; }).length;
+        totalTasks += t;
+        doneTasks += d;
+        labels.push(`Sprint ` + sp.id);
+        verifiedCounts.push(d);
+        remainingCounts.push(t - d);
+      });
+
+      const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      const kpiVal = document.getElementById(`kpi-sprint-progress`);
+      const kpiBar = document.getElementById(`kpi-sprint-bar`);
+      const kpiSub = document.getElementById(`kpi-sprint-sub`);
+      if (kpiVal) kpiVal.textContent = pct + `%`;
+      if (kpiBar) kpiBar.style.width = pct + `%`;
+      if (kpiSub) kpiSub.textContent = doneTasks + ` of ` + totalTasks + ` deliverables verified across 4 sprints`;
+
+      const canvas = document.getElementById(`sprint-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const colVerified = styles.getPropertyValue(`--tertiary`).trim() || `#198038`;
+      const colRemaining = styles.getPropertyValue(`--outline-variant`).trim() || `#e0e0e0`;
+      const colText = styles.getPropertyValue(`--on-surface-variant`).trim() || `#525252`;
+
+      if (sprintChartInstance) {
+        sprintChartInstance.data.labels = labels;
+        sprintChartInstance.data.datasets[0].data = verifiedCounts;
+        sprintChartInstance.data.datasets[1].data = remainingCounts;
+        sprintChartInstance.update();
+      } else {
+        sprintChartInstance = new Chart(canvas, {
+          type: `bar`,
+          data: {
+            labels: labels,
+            datasets: [
+              { label: `Verified`, data: verifiedCounts, backgroundColor: colVerified, borderRadius: 0 },
+              { label: `Remaining`, data: remainingCounts, backgroundColor: colRemaining, borderRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { color: colText, font: { family: `'IBM Plex Mono', monospace`, size: 11 } } },
+              y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, color: colText, font: { family: `'IBM Plex Mono', monospace`, size: 11 } } }
+            },
+            plugins: {
+              legend: {
+                position: `top`,
+                align: `start`,
+                labels: { boxWidth: 12, boxHeight: 12, color: colText, font: { family: `'IBM Plex Mono', monospace`, size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function toggleSprintTask(sprintId, taskId) {
+      appState.sprints.forEach(function(sp) {
+        if (sp.id === sprintId) {
+          sp.tasks.forEach(function(t) {
+            if (t.id === taskId) t.done = !t.done;
+          });
+        }
+      });
+      renderSprints();
+      persistState(`Updated Sprint ` + sprintId + ` deliverable.`);
+    }
+
+    function filterSprints(filterVal) {
+      appState.sprintFilter = filterVal;
+      renderSprints();
+      persistState();
+    }
+
+    function addCustomSprintTask() {
+      const sprintSelect = document.getElementById(`new-task-sprint`);
+      const ownerSelect = document.getElementById(`new-task-owner`);
+      const titleInput = document.getElementById(`new-task-title`);
+      const errEl = document.getElementById(`new-task-error`);
+      if (!sprintSelect || !ownerSelect || !titleInput) return;
+
+      const text = titleInput.value.trim();
+      if (text.length < 4) {
+        titleInput.classList.add(`is-error`);
+        if (errEl) errEl.textContent = `Enter a deliverable description (at least 4 characters) before adding.`;
+        return;
+      }
+
+      titleInput.classList.remove(`is-error`);
+      if (errEl) errEl.textContent = ``;
+
+      const targetId = Number(sprintSelect.value);
+      const newId = `custom-` + Date.now();
+      appState.sprints.forEach(function(sp) {
+        if (sp.id === targetId) {
+          sp.tasks.push({ id: newId, owner: ownerSelect.value, title: text, done: false });
+        }
+      });
+
+      titleInput.value = ``;
+      renderSprints();
+      persistState(`Added deliverable to Sprint ` + targetId + `.`);
+    }
+
+    /* =========================================================================
+       4. RENDERING: GDEVELOP 5.7 SCENES, LAYERS, JSON & ARCH TABS
+       ========================================================================= */
+    function renderScenes() {
+      const listEl = document.getElementById(`scene-roster-list`);
+      const detailEl = document.getElementById(`scene-detail-panel`);
+      if (!listEl || !detailEl) return;
+
+      let html = ``;
+      let activeScene = SCENE_ROSTER[0];
+      SCENE_ROSTER.forEach(function(sc, idx) {
+        const isSel = sc.id === appState.selectedScene;
+        if (isSel) activeScene = sc;
+        html += `
+          <button type="button" class="pick-item ${isSel ? `is-active` : ``}" onclick="selectScene('${sc.id}')">
+            <span class="mono">${idx + 1}. ${sc.id}</span>
+            <span class="helper">Inspect</span>
+          </button>
+        `;
+      });
+      listEl.innerHTML = html;
+
+      detailEl.innerHTML = `
+        <span class="label">Selected Scene Spec</span>
+        <h4 class="subhead-title" style="margin: var(--space-xs) 0;">${escapeHtml(activeScene.id)}</h4>
+        <p style="margin: 0 0 var(--space-xs); font-size: 0.875rem;"><strong>Purpose:</strong> ${escapeHtml(activeScene.purpose)}</p>
+        <p class="helper"><strong>Assets &amp; Layouts:</strong> ${escapeHtml(activeScene.assets)}</p>
+      `;
+    }
+
+    function selectScene(sceneId) {
+      appState.selectedScene = sceneId;
+      renderScenes();
+    }
+
+    function renderLayers() {
+      const listEl = document.getElementById(`layer-stack-list`);
+      const detailEl = document.getElementById(`layer-detail-panel`);
+      if (!listEl || !detailEl) return;
+
+      let html = ``;
+      let activeLayer = LAYER_STACK[0];
+      LAYER_STACK.forEach(function(ly) {
+        const isSel = ly.name === appState.selectedLayer;
+        if (isSel) activeLayer = ly;
+        html += `
+          <button type="button" class="pick-item ${isSel ? `is-active` : ``}" onclick="selectLayer('${ly.name}')">
+            <span class="mono">L${ly.order} · ${ly.name}</span>
+            <span class="helper">Inspect</span>
+          </button>
+        `;
+      });
+      listEl.innerHTML = html;
+
+      detailEl.innerHTML = `
+        <span class="label">Layer ${escapeHtml(activeLayer.order)} Details</span>
+        <h4 class="subhead-title" style="margin: var(--space-xs) 0;">${escapeHtml(activeLayer.name)}</h4>
+        <p style="margin: 0 0 var(--space-xs); font-size: 0.875rem;"><strong>Contents:</strong> ${escapeHtml(activeLayer.contents)}</p>
+        <p class="helper"><strong>Engine Notes:</strong> ${escapeHtml(activeLayer.notes)}</p>
+      `;
+    }
+
+    function selectLayer(layerName) {
+      appState.selectedLayer = layerName;
+      renderLayers();
+    }
+
+    function switchArchTab(tabKey, btnEl) {
+      const panels = document.querySelectorAll(`.arch-tab-panel`);
+      panels.forEach(function(p) { p.style.display = `none`; });
+      const target = document.getElementById(`arch-tab-` + tabKey);
+      if (target) target.style.display = `block`;
+
+      const btns = document.querySelectorAll(`#sec-gdevelop .tab-btn`);
+      btns.forEach(function(b) {
+        b.classList.remove(`is-active`);
+        b.setAttribute(`aria-selected`, `false`);
+      });
+      if (btnEl) {
+        btnEl.classList.add(`is-active`);
+        btnEl.setAttribute(`aria-selected`, `true`);
+      }
+    }
+
+    function renderJsonInspector() {
+      const listEl = document.getElementById(`json-path-list`);
+      const codeEl = document.getElementById(`json-path-code`);
+      if (!listEl || !codeEl) return;
+
+      let html = ``;
+      let activeObj = PATHS_JSON_DATA[0];
+      PATHS_JSON_DATA.forEach(function(p) {
+        const isSel = p.pathId === appState.selectedJsonPath;
+        if (isSel) activeObj = p;
+        html += `
+          <button type="button" class="pick-item ${isSel ? `is-active` : ``}" onclick="selectJsonPath('${p.pathId}')">
+            <span class="mono">${p.pathId}</span>
+            <span class="tag ${p.active ? `tag-positive` : `tag-neutral`}">${p.active ? `active` : `optional`}</span>
+          </button>
+        `;
+      });
+      listEl.innerHTML = html;
+      codeEl.textContent = JSON.stringify(activeObj, null, 2);
+    }
+
+    function selectJsonPath(pathId) {
+      appState.selectedJsonPath = pathId;
+      renderJsonInspector();
+    }
+
+    /* =========================================================================
+       5. DIRECTOR AI CONFLICT BUDGET & TWO-KEY REVEAL SANDBOX
+       ========================================================================= */
+    function getPhaseForBeats(beats) {
+      if (beats >= 16) return `arrival`;
+      if (beats >= 9) return `mingling`;
+      if (beats >= 3) return `intermission`;
+      return `toast`;
+    }
+
+    function simRender() {
+      const credEl = document.getElementById(`sim-cred`);
+      const compEl = document.getElementById(`sim-comp`);
+      const trustEl = document.getElementById(`sim-trust`);
+      const beatsEl = document.getElementById(`sim-beats`);
+      const phaseEl = document.getElementById(`sim-phase-tag`);
+      const modeBtn = document.getElementById(`btn-sim-mode`);
+      const zoneBtn = document.getElementById(`btn-sim-zone`);
+      const beatBtn = document.getElementById(`btn-sim-beat`);
+
+      if (credEl) credEl.textContent = simState.credibility;
+      if (compEl) compEl.textContent = simState.composure;
+      if (trustEl) trustEl.textContent = simState.trust;
+      if (beatsEl) beatsEl.textContent = simState.beatsLeft;
+      if (phaseEl) phaseEl.textContent = getPhaseForBeats(simState.beatsLeft);
+
+      const credBar = document.getElementById(`sim-cred-bar`);
+      const compBar = document.getElementById(`sim-comp-bar`);
+      const trustBar = document.getElementById(`sim-trust-bar`);
+      if (credBar) credBar.style.width = Math.max(0, Math.min(100, simState.credibility)) + `%`;
+      if (compBar) compBar.style.width = Math.max(0, Math.min(100, simState.composure)) + `%`;
+      if (trustBar) trustBar.style.width = Math.max(0, Math.min(100, simState.trust)) + `%`;
+
+      if (modeBtn) modeBtn.textContent = `Mode: ` + simState.dialogueMode.toUpperCase();
+      if (zoneBtn) zoneBtn.textContent = `Zone: ` + simState.currentZone;
+
+      const gameEnded = simState.credibility <= 0 || simState.composure <= 0 || simState.beatsLeft <= 0;
+      if (beatBtn) beatBtn.disabled = gameEnded;
+
+      // Outcome evaluation banner
+      const banner = document.getElementById(`sim-outcome-banner`);
+      const bannerText = document.getElementById(`sim-outcome-text`);
+      if (banner && bannerText) {
+        banner.className = `notice`;
+        if (simState.credibility <= 0) {
+          banner.className = `notice is-error`;
+          bannerText.textContent = `INSTANT LOSS (Credibility = 0): Security and hosts politely expel you from the venue.`;
+        } else if (simState.composure <= 0) {
+          banner.className = `notice is-error`;
+          bannerText.textContent = `INSTANT LOSS (Composure = 0): Public meltdown—Arbiters rule against you.`;
+        } else if (simState.beatsLeft <= 0) {
+          const detonatedCount = simState.paths.filter(function(p) { return p.detonated; }).length;
+          const v1Busted = simState.paths[0].busted;
+          if (v1Busted || detonatedCount < 2) {
+            banner.className = `notice is-positive`;
+            bannerText.textContent = `TOAST CLIMAX — CLEAN VICTORY: Lead Villain checked or detonatedCount (${detonatedCount}) < 2 with Credibility ${simState.credibility}.`;
+          } else if (detonatedCount === 2) {
+            banner.className = `notice is-warning`;
+            bannerText.textContent = `TOAST CLIMAX — PYRRHIC SURVIVAL: 2 Paths detonated, survived with Credibility ${simState.credibility}.`;
+          } else {
+            banner.className = `notice is-error`;
+            bannerText.textContent = `TOAST CLIMAX — TOTAL NARRATIVE COLLAPSE: ${detonatedCount} Paths detonated simultaneously.`;
+          }
+        } else if (simState.composure < 30) {
+          banner.className = `notice is-warning`;
+          bannerText.textContent = `LOW COMPOSURE (< 30): Subtle Yarn options locked! Replies feed Instability Frame.`;
+        } else if (simState.trust < 25) {
+          banner.className = `notice is-warning`;
+          bannerText.textContent = `LOW TRUST (< 25): Allies refuse to vouch during public exposes or exit venue.`;
+        } else {
+          bannerText.textContent = `Conflict Budget active: max 1 Bait and 1 Detonate per Beat. Unblock Pivot Scripts before Public Expose.`;
+        }
+      }
+
+      // Render Path Cards
+      const pathsContainer = document.getElementById(`sim-paths-container`);
+      if (pathsContainer) {
+        let pHtml = ``;
+        simState.paths.forEach(function(p, idx) {
+          const statusLabel = p.busted ? `BUSTED` : (p.detonated ? `DETONATED` : p.state.toUpperCase());
+          const statusTag = p.busted ? `tag-positive` : (p.detonated ? `tag-error` : (p.state === `bait` ? `tag-warning` : `tag`));
+          const disabledBtn = gameEnded || p.busted || p.detonated ? `disabled` : ``;
+          const twoKeyReady = p.contradictionsFound >= p.contradictionsNeeded && p.pivotBlocked;
+
+          pHtml += `
+            <div class="layer-white" style="display: grid; gap: var(--space-sm);">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-xs);">
+                <div>
+                  <span class="label">Villain ${escapeHtml(p.villainId)} · ${p.active ? `Active` : `Optional`}</span>
+                  <h4 class="subhead-title" style="margin-top: 2px;">${escapeHtml(p.title)}</h4>
+                </div>
+                <span class="tag ${statusTag}">${statusLabel}</span>
+              </div>
+
+              <div class="state-track">
+                <div class="state-pip ${p.state === `seed` && !p.busted ? `is-seed` : ``}">seed</div>
+                <div class="state-pip ${p.state === `corroborate` && !p.busted ? `is-corroborate` : ``}">corroborate</div>
+                <div class="state-pip ${p.state === `bait` && !p.busted ? `is-bait` : ``}">bait</div>
+                <div class="state-pip ${p.detonated ? `is-detonate` : (p.busted ? `is-busted` : ``)}">${p.busted ? `busted` : `detonate`}</div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; font-size: 0.8125rem;" class="mono">
+                <span>Timer: ${p.beatTimer} beats</span>
+                <span>Contradictions: ${p.contradictionsFound}/${p.contradictionsNeeded}</span>
+                <span>Pivot: ${p.pivotBlocked ? `BLOCKED` : `OPEN`}</span>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+                <button type="button" class="btn btn-ghost btn-compact" ${disabledBtn} onclick="simFindContradiction(${idx})">+ Clues (${p.contradictionsFound}/${p.contradictionsNeeded})</button>
+                <button type="button" class="btn btn-ghost btn-compact" ${disabledBtn} onclick="simBlockPivot(${idx})">${p.pivotBlocked ? `Pivot Blocked ✓` : `Block Pivot (-10 Trust)`}</button>
+                <button type="button" class="btn ${twoKeyReady ? `btn-primary` : `btn-danger`} btn-compact" ${disabledBtn} onclick="simExposePath(${idx})">Expose (${simState.dialogueMode})</button>
+              </div>
+            </div>
+          `;
+        });
+        pathsContainer.innerHTML = pHtml;
+      }
+
+      // Render Queue
+      const qBox = document.getElementById(`sim-queue-box`);
+      if (qBox) {
+        if (simState.directorQueue.length === 0) {
+          qBox.innerHTML = `<span class="helper">Queue empty — no deferred Bait/Detonate alerts.</span>`;
+        } else {
+          qBox.innerHTML = simState.directorQueue.map(function(id) {
+            return `<span class="tag tag-warning">${escapeHtml(id)} (queued)</span>`;
+          }).join(``);
+        }
+      }
+
+      // Render Synergies
+      const synList = document.getElementById(`sim-synergy-list`);
+      if (synList) {
+        const s1 = simState.paths[0].active && simState.paths[3].active;
+        const s2 = simState.currentZone === `Corridor` && !simState.paths[1].busted;
+        const s3 = simState.trust < 30 && simState.paths[0].state === `bait`;
+        synList.innerHTML = `
+          <li><strong>Phantom Spouse + Instability Frame:</strong> ${s1 ? `<span class="tag tag-warning">Armed</span>` : `Inactive`} — Failed Public check doubles Composure drain (×2).</li>
+          <li><strong>Phantom Deadline + Poisoned Credit:</strong> ${s2 ? `<span class="tag tag-error">Firing (×2 Timer)</span>` : `Standby`} — Corridor zone drains Poisoned Credit timer by 2/Beat.</li>
+          <li><strong>Borrowed Proxy + Phantom Spouse:</strong> ${s3 ? `<span class="tag tag-error">Firing</span>` : `Standby`} — Trust &lt; 30 causes Ally to corroborate Decoy n4.</li>
+          <li><strong>Poisoned Credit + Instability Frame:</strong> Unblocked Expose automatically escalates Instability Frame.</li>
+        `;
+      }
+
+      // Render Log
+      const logBox = document.getElementById(`sim-log-box`);
+      if (logBox) {
+        logBox.innerHTML = simState.runLog.slice().reverse().map(function(entry) {
+          return `<div style="border-bottom: var(--rule); padding-bottom: 4px;">${escapeHtml(entry)}</div>`;
+        }).join(``);
+      }
+    }
+
+    function simAdvanceBeat() {
+      if (simState.beatsLeft <= 0 || simState.credibility <= 0 || simState.composure <= 0) return;
+
+      simState.beatsLeft -= 1;
+      let baitThisBeat = 0;
+      let detonateThisBeat = 0;
+
+      // Step 4: Drain oldest DirectorQueue item first
+      if (simState.directorQueue.length > 0) {
+        const queuedId = simState.directorQueue.shift();
+        const qp = simState.paths.find(function(x) { return x.pathId === queuedId; });
+        if (qp && !qp.busted && !qp.detonated) {
+          if (qp.state === `corroborate`) {
+            qp.state = `bait`;
+            baitThisBeat = 1;
+            simState.runLog.push(`[Beat ${simState.beatsLeft}] Queue drained: ${qp.title} escalated to BAIT.`);
+          } else if (qp.state === `bait`) {
+            qp.state = `detonate`;
+            qp.detonated = true;
+            detonateThisBeat = 1;
+            simState.credibility = Math.max(0, simState.credibility - 25);
+            simState.runLog.push(`[Beat ${simState.beatsLeft}] Queue drained: ${qp.title} DETONATED (-25 Credibility).`);
+          }
+        }
+      }
+
+      // Step 2 & 3: Loop Paths with Else logic & Conflict Budget
+      simState.paths.forEach(function(p, idx) {
+        if (!p.active || p.busted || p.detonated) return;
+
+        // Cross-Path Synergy: Corridor drains poisoned_credit by 2
+        const drainAmt = (idx === 1 && simState.currentZone === `Corridor`) ? 2 : 1;
+        p.beatTimer -= drainAmt;
+
+        if (p.beatTimer <= 0) {
+          if (p.state === `seed`) {
+            p.state = `corroborate`;
+            p.beatTimer = 3;
+            simState.runLog.push(`[Beat ${simState.beatsLeft}] ${p.title} → CORROBORATE (Accomplices whispering).`);
+          } else if (p.state === `corroborate`) {
+            if (baitThisBeat < 1) {
+              p.state = `bait`;
+              p.beatTimer = 2;
+              baitThisBeat = 1;
+              simState.runLog.push(`[Beat ${simState.beatsLeft}] ${p.title} → BAIT (Watch-check alert!).`);
+            } else if (simState.directorQueue.indexOf(p.pathId) === -1) {
+              simState.directorQueue.push(p.pathId);
+              simState.runLog.push(`[Beat ${simState.beatsLeft}] Conflict Budget capped: ${p.title} queued to DirectorQueue.`);
+            }
+          } else if (p.state === `bait`) {
+            if (detonateThisBeat < 1) {
+              p.state = `detonate`;
+              p.detonated = true;
+              detonateThisBeat = 1;
+              simState.credibility = Math.max(0, simState.credibility - 25);
+              simState.runLog.push(`[Beat ${simState.beatsLeft}] ${p.title} DETONATED (-25 Credibility).`);
+            } else if (simState.directorQueue.indexOf(p.pathId) === -1) {
+              simState.directorQueue.push(p.pathId);
+              simState.runLog.push(`[Beat ${simState.beatsLeft}] Conflict Budget capped: ${p.title} detonation deferred.`);
+            }
+          }
+        }
+      });
+
+      // Toast arrival auto-detonation check
+      if (simState.beatsLeft === 0) {
+        simState.paths.forEach(function(p) {
+          if (p.active && !p.busted && !p.detonated) {
+            p.detonated = true;
+            p.state = `detonate`;
+          }
+        });
+        simState.runLog.push(`[Beat 0] THE TOAST: Uncountered active Paths auto-detonated.`);
+      }
+
+      simRender();
+    }
+
+    function simToggleMode() {
+      simState.dialogueMode = simState.dialogueMode === `whisper` ? `public` : `whisper`;
+      simRender();
+    }
+
+    function simToggleZone() {
+      simState.currentZone = simState.currentZone === `MainFloor` ? `Corridor` : `MainFloor`;
+      simState.runLog.push(`[Beat ${simState.beatsLeft}] Hero moved to ${simState.currentZone}.`);
+      simRender();
+    }
+
+    function simFindContradiction(idx) {
+      const p = simState.paths[idx];
+      if (!p || p.busted || p.detonated) return;
+      if (!p.active) {
+        p.active = true;
+      }
+      if (p.contradictionsFound < p.contradictionsNeeded) {
+        p.contradictionsFound += 1;
+        simState.runLog.push(`[Beat ${simState.beatsLeft}] Contradiction snapped on Thread Web for ${p.title} (${p.contradictionsFound}/${p.contradictionsNeeded}).`);
+      }
+      simRender();
+    }
+
+    function simBlockPivot(idx) {
+      const p = simState.paths[idx];
+      if (!p || p.busted || p.detonated || p.pivotBlocked) return;
+      if (simState.trust < 10) {
+        simState.runLog.push(`[Beat ${simState.beatsLeft}] Insufficient Trust to delegate Ally for Pivot block!`);
+        simRender();
+        return;
+      }
+      p.pivotBlocked = true;
+      simState.trust = Math.max(0, simState.trust - 10);
+      simState.runLog.push(`[Beat ${simState.beatsLeft}] Delegated Ally (-10 Trust): Pivot Script BLOCKED on ${p.title}.`);
+      simRender();
+    }
+
+    function simExposePath(idx) {
+      const p = simState.paths[idx];
+      if (!p || p.busted || p.detonated) return;
+
+      const hasContradictions = p.contradictionsFound >= p.contradictionsNeeded;
+      if (hasContradictions && (p.pivotBlocked || simState.dialogueMode === `whisper`)) {
+        // Clean Bust
+        p.busted = true;
+        simState.composure = Math.min(100, simState.composure + 15);
+        simState.credibility = Math.min(100, simState.credibility + 10);
+        simState.runLog.push(`[Beat ${simState.beatsLeft}] CLEAN BUST on ${p.title}! (+15 Composure, +10 Credibility).`);
+      } else if (hasContradictions && !p.pivotBlocked) {
+        // Triggered Pivot
+        simState.credibility = Math.max(0, simState.credibility - 10);
+        simState.composure = Math.max(0, simState.composure - 15);
+        simState.runLog.push(`[Beat ${simState.beatsLeft}] TRIGGERED PIVOT on ${p.title}! Villain: "${p.pivotLine}" (-10 Cred, -15 Comp).`);
+      } else {
+        // Unbacked Accusation
+        if (simState.dialogueMode === `public`) {
+          const compMult = (idx === 0 && simState.paths[3].active) ? 2 : 1;
+          simState.credibility = Math.max(0, simState.credibility - 20);
+          simState.composure = Math.max(0, simState.composure - (10 * compMult));
+          simState.runLog.push(`[Beat ${simState.beatsLeft}] UNBACKED PUBLIC ACCUSATION on ${p.title}! (-20 Cred, -${10 * compMult} Comp).`);
+        } else {
+          simState.composure = Math.max(0, simState.composure - 5);
+          simState.runLog.push(`[Beat ${simState.beatsLeft}] Unbacked Whisper probe on ${p.title} (-5 Composure).`);
+        }
+      }
+      simRender();
+    }
+
+    function simReset() {
+      simState = createInitialSimState();
+      simRender();
+    }
+
+    /* =========================================================================
+       6. DISCOVERY & OPPORTUNITY SOLUTION TREE (OST)
+       ========================================================================= */
+    function renderOst() {
+      const treeEl = document.getElementById(`ost-tree-container`);
+      const selEl = document.getElementById(`ost-opp-select`);
+      if (treeEl) {
+        let html = ``;
+        OST_OPPORTUNITIES.forEach(function(opp, idx) {
+          const score = (opp.importance * (1 - opp.satisfaction)).toFixed(2);
+          const isSelected = opp.id === appState.selectedOstId;
+          const solList = opp.solutions.map(function(s) { return `<li>${escapeHtml(s)}</li>`; }).join(``);
+          html += `
+            <div class="layer" style="border-left: 3px solid ${isSelected ? `var(--primary)` : `var(--outline-variant)`};">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm);">
+                <div>
+                  <span class="label">Opportunity #${idx + 1} · Opp Score: ${score}</span>
+                  <h4 class="subhead-title" style="margin-top: 2px;">${escapeHtml(opp.title)}</h4>
+                </div>
+                <button type="button" class="btn btn-ghost btn-compact" onclick="loadOstOpportunity('${opp.id}')">Score</button>
+              </div>
+              <div style="margin-top: var(--space-sm); font-size: 0.875rem;">
+                <strong>3+ Competing Solutions (Product Trio):</strong>
+                <ul style="margin: var(--space-xs) 0; padding-left: 1.25rem;">${solList}</ul>
+                <p class="helper"><strong>Assumption Test:</strong> ${escapeHtml(opp.experiment)}</p>
+              </div>
+            </div>
+          `;
+        });
+        treeEl.innerHTML = html;
+      }
+
+      if (selEl && selEl.options.length === 0) {
+        OST_OPPORTUNITIES.forEach(function(opp, idx) {
+          const opt = document.createElement(`option`);
+          opt.value = opp.id;
+          opt.textContent = `Opp #` + (idx + 1) + `: ` + opp.title.slice(0, 56) + `…`;
+          selEl.appendChild(opt);
+        });
+      }
+      if (selEl) selEl.value = appState.selectedOstId;
+      updateOstCalculation();
+    }
+
+    function loadOstOpportunity(oppId) {
+      const found = OST_OPPORTUNITIES.find(function(o) { return o.id === oppId; });
+      if (!found) return;
+      appState.selectedOstId = oppId;
+      appState.ostImportance = found.importance;
+      appState.ostSatisfaction = found.satisfaction;
+
+      const sImp = document.getElementById(`slider-importance`);
+      const nImp = document.getElementById(`num-importance`);
+      const sSat = document.getElementById(`slider-satisfaction`);
+      const nSat = document.getElementById(`num-satisfaction`);
+      if (sImp) sImp.value = found.importance;
+      if (nImp) nImp.value = found.importance;
+      if (sSat) sSat.value = found.satisfaction;
+      if (nSat) nSat.value = found.satisfaction;
+
+      renderOst();
+    }
+
+    function syncImportanceFromSlider(val) {
+      const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      appState.ostImportance = num;
+      const nEl = document.getElementById(`num-importance`);
+      if (nEl) nEl.value = num;
+      updateOstCalculation();
+    }
+
+    function syncImportanceFromNumber(val) {
+      const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      appState.ostImportance = num;
+      const sEl = document.getElementById(`slider-importance`);
+      if (sEl) sEl.value = num;
+      updateOstCalculation();
+    }
+
+    function syncSatisfactionFromSlider(val) {
+      const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      appState.ostSatisfaction = num;
+      const nEl = document.getElementById(`num-satisfaction`);
+      if (nEl) nEl.value = num;
+      updateOstCalculation();
+    }
+
+    function syncSatisfactionFromNumber(val) {
+      const num = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      appState.ostSatisfaction = num;
+      const sEl = document.getElementById(`slider-satisfaction`);
+      if (sEl) sEl.value = num;
+      updateOstCalculation();
+    }
+
+    function updateOstCalculation() {
+      const vImp = document.getElementById(`val-importance`);
+      const vSat = document.getElementById(`val-satisfaction`);
+      const scoreEl = document.getElementById(`ost-computed-score`);
+      const verdictEl = document.getElementById(`ost-priority-verdict`);
+
+      const imp = appState.ostImportance;
+      const sat = appState.ostSatisfaction;
+      const score = imp * (1 - sat);
+
+      if (vImp) vImp.textContent = imp.toFixed(2);
+      if (vSat) vSat.textContent = sat.toFixed(2);
+      if (scoreEl) scoreEl.textContent = score.toFixed(2);
+      if (verdictEl) {
+        if (score >= 0.55) {
+          verdictEl.textContent = `High Priority (≥0.55) — Schedule Assumption Test in Sprint N+1 Discovery Track immediately.`;
+        } else if (score >= 0.30) {
+          verdictEl.textContent = `Moderate Priority (0.30–0.54) — Keep in Discovery Kanban for next micro-cycle.`;
+        } else {
+          verdictEl.textContent = `Low Opportunity (<0.30) — Users are already satisfied or low-impact; prune from active sprint.`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. W3C DESIGN TOKENS (DTCG 2025.10) & MODULAR RESKINNING
+       ========================================================================= */
+    function setVenueReskin(venueKey) {
+      appState.reskinVenue = venueKey;
+      const theme = RESKIN_THEMES[venueKey] || RESKIN_THEMES.gala;
+
+      const stage = document.getElementById(`reskin-preview-stage`);
+      const badge = document.getElementById(`reskin-venue-badge`);
+      const modeLabel = document.getElementById(`reskin-mode-label`);
+      const speaker = document.getElementById(`reskin-speaker-name`);
+      const line = document.getElementById(`reskin-dialogue-line`);
+      const jsonPre = document.getElementById(`dtcg-json-preview`);
+      const tbody = document.getElementById(`token-chain-tbody`);
+
+      if (stage) stage.setAttribute(`data-venue`, venueKey);
+      if (badge) badge.textContent = theme.badge;
+      if (modeLabel) modeLabel.textContent = `Semantic Theme Override: ` + theme.mode;
+      if (speaker) speaker.textContent = theme.speaker;
+      if (line) line.textContent = theme.line;
+      if (jsonPre) jsonPre.textContent = theme.dtcgJson;
+
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr><td><span class="tag tag-neutral">1. Reference</span></td><td class="mono">cp.ref.color.*</td><td class="mono">Static palette scales (never read by UI)</td></tr>
+          <tr><td><span class="tag">2. System</span></td><td class="mono">cp.sys.color.surface.venue</td><td class="mono">${escapeHtml(theme.sysBg)}</td></tr>
+          <tr><td><span class="tag">2. System</span></td><td class="mono">cp.sys.color.accent.primary</td><td class="mono">${escapeHtml(theme.sysAccent)}</td></tr>
+          <tr><td><span class="tag">2. System</span></td><td class="mono">cp.sys.color.status.bait</td><td class="mono">${escapeHtml(theme.sysAlert)}</td></tr>
+          <tr><td><span class="tag tag-positive">3. Component</span></td><td class="mono">cp.comp.dialogPanel.bg</td><td class="mono">{cp.sys.color.surface.venue}</td></tr>
+          <tr><td><span class="tag tag-positive">3. Component</span></td><td class="mono">cp.comp.rumorRing.bait</td><td class="mono">{cp.sys.color.status.bait}</td></tr>
+        `;
+      }
+
+      [`gala`, `court`, `summit`].forEach(function(k) {
+        const b = document.getElementById(`btn-reskin-` + k);
+        if (b) b.className = k === venueKey ? `btn btn-primary btn-compact` : `btn btn-ghost btn-compact`;
+      });
+
+      persistState();
+    }
+
+    function lintTokenName(rawVal) {
+      const box = document.getElementById(`token-lint-result`);
+      if (!box) return;
+      const val = (rawVal || ``).trim();
+
+      if (!val) {
+        box.className = `notice is-warning`;
+        box.innerHTML = `<i data-lucide="alert-circle" aria-hidden="true"></i><span>Enter a token path like <code>cp.comp.button.color.bg.hover</code> to validate DTCG 2025.10 naming rules.</span>`;
+      } else if (val.startsWith(`$`)) {
+        box.className = `notice is-error`;
+        box.innerHTML = `<i data-lucide="x-circle" aria-hidden="true"></i><span>DTCG Error: Token keys MUST NOT start with <code>$</code> (reserved for <code>$value</code>, <code>$type</code>, <code>$extends</code>).</span>`;
+      } else if (val.indexOf(`{`) !== -1 || val.indexOf(`}`) !== -1) {
+        box.className = `notice is-error`;
+        box.innerHTML = `<i data-lucide="x-circle" aria-hidden="true"></i><span>DTCG Error: Curly braces <code>{ }</code> are reserved for alias values, not token key names.</span>`;
+      } else if (val.split(`.`).length < 4) {
+        box.className = `notice is-warning`;
+        box.innerHTML = `<i data-lucide="alert-triangle" aria-hidden="true"></i><span>Incomplete hierarchy: follow <code>namespace.tier.category.role(.state)</code> (at least 4 segments).</span>`;
+      } else {
+        box.className = `notice is-positive`;
+        box.innerHTML = `<i data-lucide="check-circle-2" aria-hidden="true"></i><span>Valid DTCG identifier: passes reserved-character rules and 3-tier naming order.</span>`;
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function exportDtcgTokens() {
+      const theme = RESKIN_THEMES[appState.reskinVenue] || RESKIN_THEMES.gala;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: theme.dtcgJson,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `counterplot-` + theme.mode + `.tokens.json`
+        });
+      }
+    }
+
+    /* =========================================================================
+       8. CONTINUOUS DELIVERY & MULTI-LAYER DEBT CONTROLS
+       ========================================================================= */
+    function renderDebtAndGovernance() {
+      const debtEl = document.getElementById(`debt-controls-container`);
+      const govEl = document.getElementById(`ai-governance-list`);
+
+      let totalChecks = 0;
+      let passedChecks = 0;
+
+      if (debtEl) {
+        let html = ``;
+        DEBT_CONTROLS.forEach(function(group) {
+          let rows = ``;
+          group.items.forEach(function(item) {
+            totalChecks += 1;
+            const checked = !!appState.debtChecked[item.id];
+            if (checked) passedChecks += 1;
+            rows += `
+              <div class="task-row">
+                <input type="checkbox" class="task-check" id="debt-${item.id}" ${checked ? `checked` : ``} onchange="toggleDebtCheck('${item.id}')">
+                <label for="debt-${item.id}" style="cursor: pointer; font-size: 0.875rem;">${escapeHtml(item.label)}</label>
+                <span class="tag ${checked ? `tag-positive` : `tag-neutral`}">${checked ? `Active` : `Pending`}</span>
+              </div>
+            `;
+          });
+          html += `
+            <div class="layer">
+              <span class="label">${escapeHtml(group.layer)}</span>
+              <div class="task-list" style="margin-top: var(--space-xs);">${rows}</div>
+            </div>
+          `;
+        });
+        debtEl.innerHTML = html;
+      }
+
+      if (govEl) {
+        let gHtml = ``;
+        AI_GOVERNANCE_ITEMS.forEach(function(item) {
+          totalChecks += 1;
+          const checked = !!appState.aiGovChecked[item.id];
+          if (checked) passedChecks += 1;
+          gHtml += `
+            <div class="task-row">
+              <input type="checkbox" class="task-check" id="gov-${item.id}" ${checked ? `checked` : ``} onchange="toggleAiGovCheck('${item.id}')">
+              <label for="gov-${item.id}" style="cursor: pointer; font-size: 0.875rem;">${escapeHtml(item.label)}</label>
+              <span class="tag ${checked ? `tag-positive` : `tag-neutral`}">${checked ? `Gate On` : `Off`}</span>
+            </div>
+          `;
+        });
+        govEl.innerHTML = gHtml;
+      }
+
+      // Update Health KPIs
+      const pct = totalChecks > 0 ? Math.round((passedChecks / totalChecks) * 100) : 0;
+      const healthStatus = pct >= 75 ? `Resilient` : (pct >= 40 ? `Guarded` : `Exposed`);
+      const kpiScore = document.getElementById(`kpi-health-score`);
+      const kpiBar = document.getElementById(`kpi-health-bar`);
+      const kpiSub = document.getElementById(`kpi-health-sub`);
+      const badge = document.getElementById(`debt-risk-badge`);
+
+      if (kpiScore) kpiScore.textContent = healthStatus;
+      if (kpiBar) {
+        kpiBar.style.width = Math.max(8, pct) + `%`;
+        kpiBar.className = pct >= 75 ? `meter-fill is-positive` : (pct >= 40 ? `meter-fill is-warning` : `meter-fill is-error`);
+      }
+      if (kpiSub) kpiSub.textContent = passedChecks + ` of ` + totalChecks + ` CD & Debt controls active`;
+      if (badge) {
+        badge.textContent = `System Health: ` + healthStatus;
+        badge.className = pct >= 75 ? `tag tag-positive` : (pct >= 40 ? `tag tag-warning` : `tag tag-error`);
+      }
+    }
+
+    function toggleDebtCheck(id) {
+      appState.debtChecked[id] = !appState.debtChecked[id];
+      renderDebtAndGovernance();
+      persistState(`Updated debt control safeguard.`);
+    }
+
+    function toggleAiGovCheck(id) {
+      appState.aiGovChecked[id] = !appState.aiGovChecked[id];
+      renderDebtAndGovernance();
+      persistState(`Updated AI governance gate.`);
+    }
+
+    /* =========================================================================
+       9. EXPORT & TWO-STEP RESET (NO confirm/alert)
+       ========================================================================= */
+    function exportWorkspacePlan() {
+      const payload = JSON.stringify({
+        project: `Counterplot — GDevelop 5.7 Vertical Slice`,
+        exportedAt: new Date().toISOString(),
+        sprints: appState.sprints,
+        debtControls: appState.debtChecked,
+        aiGovernance: appState.aiGovChecked,
+        activeReskin: appState.reskinVenue
+      }, null, 2);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: payload,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `counterplot-architecture-sprint-plan.json`
+        });
+      }
+    }
+
+    function resetWorkspace(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset?`;
+        btn.classList.add(`btn-danger`);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger`);
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Tracker`;
+
+      appState = {
+        sprints: JSON.parse(JSON.stringify(DEFAULT_SPRINTS)),
+        sprintFilter: `all`,
+        selectedScene: `BootScene`,
+        selectedLayer: `DialogueOverlay`,
+        selectedJsonPath: `phantom_spouse`,
+        reskinVenue: `gala`,
+        selectedOstId: `opp-1`,
+        ostImportance: 0.90,
+        ostSatisfaction: 0.25,
+        debtChecked: {},
+        aiGovChecked: {}
+      };
+      renderAll();
+      if (window.lucide) window.lucide.createIcons();
+      persistState(`Tracker reset to baseline vertical slice specification.`);
+    }
+
+    /* =========================================================================
+       10. UTILITIES & INITIALIZATION
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function renderAll() {
+      renderSprints();
+      renderScenes();
+      renderLayers();
+      renderJsonInspector();
+      simRender();
+      renderOst();
+      setVenueReskin(appState.reskinVenue);
+      renderDebtAndGovernance();
+    }
+
+    async function initApp() {
+      const statusText = document.getElementById(`persistence-status-text`);
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.sprints)) appState.sprints = saved.sprints;
+            if (saved.sprintFilter) appState.sprintFilter = saved.sprintFilter;
+            if (saved.selectedScene) appState.selectedScene = saved.selectedScene;
+            if (saved.selectedLayer) appState.selectedLayer = saved.selectedLayer;
+            if (saved.selectedJsonPath) appState.selectedJsonPath = saved.selectedJsonPath;
+            if (saved.reskinVenue) appState.reskinVenue = saved.reskinVenue;
+            if (saved.selectedOstId) appState.selectedOstId = saved.selectedOstId;
+            if (typeof saved.ostImportance === `number`) appState.ostImportance = saved.ostImportance;
+            if (typeof saved.ostSatisfaction === `number`) appState.ostSatisfaction = saved.ostSatisfaction;
+            if (saved.debtChecked) appState.debtChecked = saved.debtChecked;
+            if (saved.aiGovChecked) appState.aiGovChecked = saved.aiGovChecked;
+            if (statusText) statusText.textContent = `Restored saved sprint progress and debt controls from workspace.`;
+          } else if (statusText) {
+            statusText.textContent = `Baseline GDevelop 5.7 vertical slice loaded. Check off tasks or controls to save progress.`;
+          }
+        } else if (statusText) {
+          statusText.textContent = `Baseline GDevelop 5.7 vertical slice loaded.`;
+        }
+      } catch (e) {
+        if (statusText) statusText.textContent = `Loaded baseline plan (state API unavailable).`;
+      }
+
+      renderAll();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
