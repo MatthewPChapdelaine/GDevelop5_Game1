@@ -12,7 +12,7 @@
 | :--- | :--- |
 | `BodySprite` | Character silhouette/portrait tinted or swapped per Variant. |
 | `FloorShadow` | Grounding shadow for top-down/isometric depth. |
-| `RumorRing` | Colored floor ring driven by `Paths[i].state` (`seed`, `corroborate`, `bait`, `detonate`). |
+| `RumorRing` | Colored floor ring driven by the matching Path's `state` (`seed`, `corroborate`, `bait`, `detonate`), resolved by `pathId`. |
 | `AlertBadge` | Status icon (`?`, `!`, watch clock, or amber queued icon). |
 | `SpeechIndicator` | Active dialogue bubble shown when `isTalking == true`. |
 

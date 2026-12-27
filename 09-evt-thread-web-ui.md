@@ -7,7 +7,7 @@
 
 ## 1. Activation & State Isolation
 - **Toggle:** `LB` / `RB` (Gamepad) or `Tab` (Keyboard) switches `MatchState.overlayOpen` between `"none"` and `"threadweb"`.
-- **Close:** `B` / `Circle` or `Esc` closes the overlay without consuming a Beat.
+- **Close:** `B` / `Circle` or `Esc` closes the topmost open overlay without consuming a Beat. If `Esc` is pressed with no overlay open, it opens `PauseModal`.
 - **World Pause:** While `MatchState.overlayOpen == "threadweb"`, pause NPC zone-to-zone roaming (`Pathfinding` / movement) so the room does not shift while the player inspects evidence.
 
 ---

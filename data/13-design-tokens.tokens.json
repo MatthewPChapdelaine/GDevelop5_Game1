@@ -2,13 +2,13 @@
   "$schema": "https://www.designtokens.org/tr/2025.10/format/",
   "primitive": {
     "color": {
-      "amber": { "400": { "$type": "color", "$value": "#f59e0b" } },
-      "crimson": { "500": { "$type": "color", "$value": "#ef4444" } },
-      "teal": { "400": { "$type": "color", "$value": "#2dd4bf" } },
-      "gold": { "400": { "$type": "color", "$value": "#fbbf24" } },
-      "coral": { "400": { "$type": "color", "$value": "#fb7185" } },
-      "slate": { "400": { "$type": "color", "$value": "#94a3b8" } },
-      "white": { "100": { "$type": "color", "$value": "#f8fafc" } }
+      "amber": { "400": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9607843137254902, 0.6196078431372549, 0.043137254901960784], "hex": "#f59e0b" } } },
+      "crimson": { "500": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9372549019607843, 0.26666666666666666, 0.26666666666666666], "hex": "#ef4444" } } },
+      "teal": { "400": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.17647058823529413, 0.8313725490196079, 0.7490196078431373], "hex": "#2dd4bf" } } },
+      "gold": { "400": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.984313725490196, 0.7490196078431373, 0.1411764705882353], "hex": "#fbbf24" } } },
+      "coral": { "400": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.984313725490196, 0.44313725490196076, 0.5215686274509804], "hex": "#fb7185" } } },
+      "slate": { "400": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.5803921568627451, 0.6392156862745098, 0.7215686274509804], "hex": "#94a3b8" } } },
+      "white": { "100": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9725490196078431, 0.9803921568627451, 0.9882352941176471], "hex": "#f8fafc" } } }
     }
   },
   "semantic": {
@@ -42,15 +42,15 @@
   },
   "themes": {
     "galaHall": {
-      "ambientTint": { "$type": "color", "$value": "#fef3c7" }
+      "ambientTint": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.996078431372549, 0.9529411764705882, 0.7803921568627451], "hex": "#fef3c7" } }
     },
     "royalCourt": {
       "$extends": "#/themes/galaHall",
-      "ambientTint": { "$type": "color", "$value": "#e0e7ff" }
+      "ambientTint": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.8784313725490196, 0.9058823529411765, 1], "hex": "#e0e7ff" } }
     },
     "corporateSummit": {
       "$extends": "#/themes/galaHall",
-      "ambientTint": { "$type": "color", "$value": "#e2e8f0" }
+      "ambientTint": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.8862745098039215, 0.9098039215686274, 0.9411764705882353], "hex": "#e2e8f0" } }
     }
   }
 }

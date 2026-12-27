@@ -3,7 +3,7 @@
 Follow GDevelop's **Structure and Array Variable** rules strictly:
 * Variable names must never contain dots, commas, or spaces.
 * Arrays are **0-indexed** and should hold a single data type; use **Arrays of Structures** whenever mixing strings, numbers, and booleans.
-* Access children using dot or bracket syntax (e.g., `Paths[0].state` or `Paths[CurrentPathIndex]["contradictionsFound"]`).
+* Resolve Narrative Paths by `pathId` (for example, find the entry whose `pathId` is `"phantom_spouse"`); array position is not a path identifier.
 * Iterate dynamically using **`For each child variable`**.
 
 ---
@@ -37,7 +37,7 @@ Follow GDevelop's **Structure and Array Variable** rules strictly:
 
 ## 4. Loading `data/paths_data.json`
 
-At `BootScene` or `VenueScene` startup, load the JSON string from `data/paths_data.json` into the Scene variable `Paths` using `gdjs.evtTools.network.jsonToVariableStructure(jsonStr, variable)` (or GDevelop's JSON resource loader), paired with the **Array tools** extension (and optionally **Advanced structure tools** for deep copies and sorting structures by field).
+At `BootScene` or `VenueScene` startup, load the JSON string from `data/paths_data.json` into a temporary root structure using `gdjs.evtTools.network.jsonToVariableStructure(jsonStr, variable)` (or GDevelop's JSON resource loader). Copy the JSON root's `root.paths` array into the Scene variable `Paths`. Resolve entries by `pathId`, never by their array position. Use the **Array tools** extension (and optionally **Advanced structure tools** for deep copies and sorting structures by field).
 
 Each path defines `contradictionRules` with a `claimKey`, `type` (`mismatch` or `proof`), and permitted `sources` NPC IDs. A mismatch requires different values for the same key from two listed NPCs; a proof requires one clue from a listed NPC. Each path's `penalty` stores resource losses, with optional `trigger` and `skipWhenPivotBlocked` fields for conditional effects.
 

@@ -1,3 +1,5 @@
+> Archived for historical reference. The numbered specifications at the repository root supersede this document and are the source of truth.
+
 # **Counterplot — GDevelop 5 Game Design Document**
 
 **Subtitle:** Social-Tactical Narrative RPG — Asymmetric Intrigue Engine Blueprint

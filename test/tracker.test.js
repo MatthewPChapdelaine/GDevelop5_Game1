@@ -81,6 +81,31 @@ function createStorage() {
   };
 }
 
+function assertDtcgColors(value) {
+  if (Array.isArray(value)) {
+    value.forEach(assertDtcgColors);
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+
+  if (value.$type === 'color') {
+    if (typeof value.$value === 'string') {
+      assert.match(value.$value, /^\{.+\}$/);
+    } else {
+      assert.equal(value.$value.colorSpace, 'srgb');
+      assert.equal(value.$value.components.length, 3);
+      assert.match(value.$value.hex, /^#[0-9a-f]{6}$/i);
+      const channels = value.$value.hex.slice(1).match(/.{2}/g).map(byte => parseInt(byte, 16) / 255);
+      value.$value.components.forEach((component, index) => {
+        assert.ok(component >= 0 && component <= 1);
+        assert.ok(Math.abs(component - channels[index]) < 1e-12);
+      });
+    }
+  }
+
+  Object.values(value).forEach(assertDtcgColors);
+}
+
 test('tracker loads local scripts and generated data matches source JSON', () => {
   assert.match(trackerHtml, /<script src="src\/data\.js"><\/script>/);
   assert.match(trackerHtml, /<script src="src\/core\.js"><\/script>/);
@@ -99,6 +124,7 @@ test('tracker loads local scripts and generated data matches source JSON', () =>
   assert.deepEqual(browserData.lookups, JSON.parse(
     fs.readFileSync(path.join(root, 'data/14-dialogue-lookups.json'), 'utf8')
   ));
+  assertDtcgColors(browserData.designTokens);
   assert.doesNotMatch(trackerHtml, /notebookAppApi|fetch\s*\(/);
 });
 

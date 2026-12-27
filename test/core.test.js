@@ -68,7 +68,7 @@ test('a queued path advances only once in a beat', () => {
   });
 
   const advanced = core.advanceBeat(state);
-  const path = advanced.paths[0];
+  const path = advanced.paths.find(candidate => candidate.pathId === 'queued_path');
   assert.equal(path.state, 'bait');
   assert.equal(path.beatTimer, 2);
   assert.deepEqual(advanced.directorQueue, []);

@@ -77,11 +77,11 @@ Attach the **Gamepads (controllers)** extension's `2D Mapper` behavior alongside
 | :--- | :--- | :--- | :--- |
 | Move / Navigate Choices | Left Stick / D-Pad | `WASD` / Arrow Keys | Roaming: moves avatar. Dialogue: cycles Yarn options. Thread Web: moves node focus. |
 | Interact / Confirm / Fast-Forward | `A` / Cross | `E` / `Enter` / Left Click | Starts NPC talk, finishes text scroll (`CompleteClippedTextScrolling`), confirms option. |
-| Cancel / Back / Close Overlay | `B` / Circle | `Esc` / Right Click | Closes Thread Web or Pause modal without consuming a Beat. |
+| Cancel / Back / Close Overlay | `B` / Circle | `Esc` / Right Click | `Esc` closes the topmost open overlay; with none open, it opens `PauseModal`. Does not consume a Beat. |
 | Toggle Whisper vs. Public Mode | `X` / Square | `Q` | Switches `MatchState.dialogueMode` (`whisper` amber badge vs. `public` crimson badge). |
 | Quick-Action (Delegate / Expose) | `Y` / Triangle | `F` | Opens quick radial wheel near Ally or Villain (costs Trust or triggers Two-Key check). |
 | Open Thread Web Overlay | `LB` / `RB` (Bumpers) | `Tab` | Toggles node map showing Clues, red Contradiction links, and Pivot lock icons. |
-| Pause / Save State | `Start` / Options | `P` / `Esc` | Opens `PauseModal` with Save/Load checkpoint and Controls legend. |
+| Pause / Save State | `Start` / Options | `P` | Opens `PauseModal` with Save/Load checkpoint and Controls legend. |
 
 ---
 

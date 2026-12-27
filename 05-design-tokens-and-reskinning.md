@@ -34,5 +34,5 @@ Never hardcode raw color values into `ChoiceDialogPanel` or `DiegeticSignals`. R
 ---
 
 ## 3. W3C DTCG Format & Governance
-* **DTCG Schema:** Store tokens in version-controlled `.tokens.json` files in `data/` alongside `data/paths_data.json` using standard `$value` fields and group inheritance (`$extends`) or alias references (`{primitive.color...}`) so venue themes inherit shared structural rules while overriding palette primitives.
+* **DTCG Schema:** Store tokens in version-controlled `.tokens.json` files in `data/` alongside `data/paths_data.json` using standard `$value` fields and group inheritance (`$extends`) or alias references (`{primitive.color...}`) so venue themes inherit shared structural rules while overriding palette primitives. Literal colors use DTCG 2025.10 objects with `colorSpace: "srgb"`, normalized 0–1 RGB `components`, and the matching `hex`; aliases remain alias strings.
 * **Automated Linting & Governance:** If using AI-assisted layout or asset generation tools, validate outputs against the DTCG token schema and WCAG contrast/readability standards before merging into `Layout_SharedHUD` or venue External Layouts.

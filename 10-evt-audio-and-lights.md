@@ -13,7 +13,7 @@
 ---
 
 ## 2. Diegetic Floor Signals (`DiegeticSignals`)
-Drive `NPCActor` floor rings directly from `Paths[i].state` without requiring text popups:
+Drive `NPCActor` floor rings from the `state` of the matching Path, resolved by `pathId`, without requiring text popups:
 - **`seed`:** Slow-pulsing subtle ring.
 - **`corroborate`:** Orbiting accomplice whisper ring.
 - **`bait`:** Sharp amber glow + watch-check icon over the Villain/target NPC.
