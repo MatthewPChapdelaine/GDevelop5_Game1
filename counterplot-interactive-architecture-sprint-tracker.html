@@ -1524,8 +1524,8 @@ tags: path_phantomspouse
 
   </div>
 
-  <api-shim></api-shim>
-
+  <script src="src/data.js"></script>
+  <script src="src/core.js"></script>
   <script>
     /* =========================================================================
        1. GROUNDED DATA DEFINITIONS (Template literals for safe escaping)
@@ -1622,99 +1622,6 @@ tags: path_phantomspouse
       { name: `Lighting2D`, order: `3`, contents: `Dynamic 2D lights around chandeliers, Balcony moonlight, and spotlight focus on active dialogue.`, notes: `Benefits directly from GDevelop 5.7's 14× faster 2D lighting engine.` },
       { name: `ActorsAndProps`, order: `2`, contents: `Player avatar, NPCActor instances, tables, doors, pillars.`, notes: `Y-sorted each frame for crisp top-down depth.` },
       { name: `FloorAndWalls`, order: `1 (Bottom)`, contents: `Tilemap/Sprite venue floor, zone boundary decals, collision walls.`, notes: `Build maps in LDtk or Tiled via GDevelop Tilemap support for fast reskins.` }
-    ];
-
-    const PATHS_JSON_DATA = [
-      {
-        pathId: `phantom_spouse`,
-        title: `The Phantom Spouse`,
-        active: true,
-        state: `seed`,
-        beatTimer: 3,
-        villainId: `v1`,
-        decoyId: `n4`,
-        accomplices: [`n2`, `n6`, `n9`],
-        scriptedFacts: [`met_in_autumn`, `ring_from_capital`],
-        unscriptedGaps: [`pet_name`, `honeymoon_city`, `who_toasted`],
-        contradictionsFound: 0,
-        contradictionsNeeded: 2,
-        pivotBlocked: false,
-        detonated: false,
-        busted: false,
-        pivotLine: `It is a protective cover story for a sensitive matter, and frankly it is alarming how hard you dug into our private life.`
-      },
-      {
-        pathId: `poisoned_credit`,
-        title: `The Poisoned Credit`,
-        active: true,
-        state: `seed`,
-        beatTimer: 4,
-        villainId: `v2`,
-        decoyId: ``,
-        accomplices: [`n3`, `n7`],
-        scriptedFacts: [`joint_save_claim`],
-        unscriptedGaps: [`dispatch_timestamp`, `backup_witness`],
-        contradictionsFound: 0,
-        contradictionsNeeded: 1,
-        pivotBlocked: false,
-        detonated: false,
-        busted: false,
-        pivotLine: `I never meant to undercut their achievement. I only worried how stretched thin they looked lately.`
-      },
-      {
-        pathId: `borrowed_proxy`,
-        title: `The Borrowed Proxy`,
-        active: false,
-        state: `seed`,
-        beatTimer: 3,
-        villainId: `v3`,
-        decoyId: `n8`,
-        accomplices: [`n5`],
-        scriptedFacts: [`private_side_deal_rumor`],
-        unscriptedGaps: [`canary_phrase`],
-        contradictionsFound: 0,
-        contradictionsNeeded: 1,
-        pivotBlocked: false,
-        detonated: false,
-        busted: false,
-        pivotLine: `I only passed that along so neither of you would get blindsided.`
-      },
-      {
-        pathId: `instability_frame`,
-        title: `The Instability Frame`,
-        active: true,
-        state: `corroborate`,
-        beatTimer: 99,
-        villainId: `v1`,
-        decoyId: ``,
-        accomplices: [`n2`, `n3`, `n6`],
-        scriptedFacts: [`rehearsed_concern`],
-        unscriptedGaps: [`arbiter_log`],
-        contradictionsFound: 0,
-        contradictionsNeeded: 2,
-        pivotBlocked: false,
-        detonated: false,
-        busted: false,
-        pivotLine: `Just gallows humor between worried colleagues.`
-      },
-      {
-        pathId: `phantom_deadline`,
-        title: `The Phantom Deadline`,
-        active: false,
-        state: `seed`,
-        beatTimer: 2,
-        villainId: `v2`,
-        decoyId: `n10`,
-        accomplices: [],
-        scriptedFacts: [`urgent_corridor_crisis`],
-        unscriptedGaps: [`courier_payer`],
-        contradictionsFound: 0,
-        contradictionsNeeded: 1,
-        pivotBlocked: false,
-        detonated: false,
-        busted: false,
-        pivotLine: `A harmless false alarm. Better safe than sorry.`
-      }
     ];
 
     const OST_OPPORTUNITIES = [
@@ -1868,7 +1775,7 @@ tags: path_phantomspouse
     ];
 
     /* =========================================================================
-       2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+       2. APPLICATION STATE & PERSISTENCE (localStorage)
        ========================================================================= */
     let appState = {
       sprints: JSON.parse(JSON.stringify(DEFAULT_SPRINTS)),
@@ -1887,34 +1794,27 @@ tags: path_phantomspouse
     let simState = createInitialSimState();
     let sprintChartInstance = null;
 
+    const STORAGE_KEY = `counterplot-tracker-state-v1`;
+
     function createInitialSimState() {
-      return {
-        beatsLeft: 20,
-        credibility: 100,
-        composure: 100,
-        trust: 70,
-        dialogueMode: `whisper`,
-        currentZone: `MainFloor`,
-        directorQueue: [],
-        runLog: [`[Beat 20] Evening starts in Arrival phase. Conflict Budget: 1 Bait, 1 Detonate per Beat.`],
-        paths: JSON.parse(JSON.stringify(PATHS_JSON_DATA))
-      };
+      return CounterplotCore.createGameState({
+        paths: CounterplotData.paths,
+        cast: CounterplotData.roster.cast,
+        clueText: CounterplotData.lookups.clues,
+        beatsLeft: 20
+      });
     }
 
-    async function persistState(statusNote) {
+    function persistState(statusNote) {
       const bannerText = document.getElementById(`persistence-status-text`);
       try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
-          await window.notebookAppApi.setAppState(appState);
-          if (bannerText) {
-            bannerText.textContent = statusNote || `Workspace synced to notebookAppApi (${new Date().toLocaleTimeString()}).`;
-          }
-        } else if (bannerText) {
-          bannerText.textContent = statusNote || `Running in standalone preview mode (session state active in memory).`;
-        }
-      } catch (err) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         if (bannerText) {
-          bannerText.textContent = `State save warning: unable to persist right now.`;
+          bannerText.textContent = statusNote || `Progress saved locally (${new Date().toLocaleTimeString()}).`;
+        }
+      } catch (error) {
+        if (bannerText) {
+          bannerText.textContent = `State save failed: ${error.message}`;
         }
       }
     }
@@ -2190,10 +2090,13 @@ tags: path_phantomspouse
       if (!listEl || !codeEl) return;
 
       let html = ``;
-      let activeObj = PATHS_JSON_DATA[0];
-      PATHS_JSON_DATA.forEach(function(p) {
+      let activeObj = CounterplotData.paths.find(function(path) {
+        return path.pathId === appState.selectedJsonPath;
+      }) || CounterplotData.paths.find(function(path) {
+        return path.pathId === `phantom_spouse`;
+      });
+      CounterplotData.paths.forEach(function(p) {
         const isSel = p.pathId === appState.selectedJsonPath;
-        if (isSel) activeObj = p;
         html += `
           <button type="button" class="pick-item ${isSel ? `is-active` : ``}" onclick="selectJsonPath('${p.pathId}')">
             <span class="mono">${p.pathId}</span>
@@ -2213,14 +2116,8 @@ tags: path_phantomspouse
     /* =========================================================================
        5. DIRECTOR AI CONFLICT BUDGET & TWO-KEY REVEAL SANDBOX
        ========================================================================= */
-    function getPhaseForBeats(beats) {
-      if (beats >= 16) return `arrival`;
-      if (beats >= 9) return `mingling`;
-      if (beats >= 3) return `intermission`;
-      return `toast`;
-    }
-
     function simRender() {
+      const stats = simState.heroStats;
       const credEl = document.getElementById(`sim-cred`);
       const compEl = document.getElementById(`sim-comp`);
       const trustEl = document.getElementById(`sim-trust`);
@@ -2230,23 +2127,23 @@ tags: path_phantomspouse
       const zoneBtn = document.getElementById(`btn-sim-zone`);
       const beatBtn = document.getElementById(`btn-sim-beat`);
 
-      if (credEl) credEl.textContent = simState.credibility;
-      if (compEl) compEl.textContent = simState.composure;
-      if (trustEl) trustEl.textContent = simState.trust;
+      if (credEl) credEl.textContent = stats.credibility;
+      if (compEl) compEl.textContent = stats.composure;
+      if (trustEl) trustEl.textContent = stats.trust;
       if (beatsEl) beatsEl.textContent = simState.beatsLeft;
-      if (phaseEl) phaseEl.textContent = getPhaseForBeats(simState.beatsLeft);
+      if (phaseEl) phaseEl.textContent = simState.phase;
 
       const credBar = document.getElementById(`sim-cred-bar`);
       const compBar = document.getElementById(`sim-comp-bar`);
       const trustBar = document.getElementById(`sim-trust-bar`);
-      if (credBar) credBar.style.width = Math.max(0, Math.min(100, simState.credibility)) + `%`;
-      if (compBar) compBar.style.width = Math.max(0, Math.min(100, simState.composure)) + `%`;
-      if (trustBar) trustBar.style.width = Math.max(0, Math.min(100, simState.trust)) + `%`;
+      if (credBar) credBar.style.width = stats.credibility + `%`;
+      if (compBar) compBar.style.width = stats.composure + `%`;
+      if (trustBar) trustBar.style.width = stats.trust + `%`;
 
       if (modeBtn) modeBtn.textContent = `Mode: ` + simState.dialogueMode.toUpperCase();
       if (zoneBtn) zoneBtn.textContent = `Zone: ` + simState.currentZone;
 
-      const gameEnded = simState.credibility <= 0 || simState.composure <= 0 || simState.beatsLeft <= 0;
+      const gameEnded = Boolean(simState.outcome);
       if (beatBtn) beatBtn.disabled = gameEnded;
 
       // Outcome evaluation banner
@@ -2254,29 +2151,25 @@ tags: path_phantomspouse
       const bannerText = document.getElementById(`sim-outcome-text`);
       if (banner && bannerText) {
         banner.className = `notice`;
-        if (simState.credibility <= 0) {
+        if (simState.outcome === `loss` && simState.ending === `credibility`) {
           banner.className = `notice is-error`;
-          bannerText.textContent = `INSTANT LOSS (Credibility = 0): Security and hosts politely expel you from the venue.`;
-        } else if (simState.composure <= 0) {
+          bannerText.textContent = `LOSS — Credibility reached 0. Security and hosts escort you from the venue.`;
+        } else if (simState.outcome === `loss` && simState.ending === `composure`) {
           banner.className = `notice is-error`;
-          bannerText.textContent = `INSTANT LOSS (Composure = 0): Public meltdown—Arbiters rule against you.`;
-        } else if (simState.beatsLeft <= 0) {
-          const detonatedCount = simState.paths.filter(function(p) { return p.detonated; }).length;
-          const v1Busted = simState.paths[0].busted;
-          if (v1Busted || detonatedCount < 2) {
-            banner.className = `notice is-positive`;
-            bannerText.textContent = `TOAST CLIMAX — CLEAN VICTORY: Lead Villain checked or detonatedCount (${detonatedCount}) < 2 with Credibility ${simState.credibility}.`;
-          } else if (detonatedCount === 2) {
-            banner.className = `notice is-warning`;
-            bannerText.textContent = `TOAST CLIMAX — PYRRHIC SURVIVAL: 2 Paths detonated, survived with Credibility ${simState.credibility}.`;
-          } else {
-            banner.className = `notice is-error`;
-            bannerText.textContent = `TOAST CLIMAX — TOTAL NARRATIVE COLLAPSE: ${detonatedCount} Paths detonated simultaneously.`;
-          }
-        } else if (simState.composure < 30) {
+          bannerText.textContent = `LOSS — Composure reached 0. The Arbiters rule against you.`;
+        } else if (simState.outcome === `loss` && simState.ending === `collapse`) {
+          banner.className = `notice is-error`;
+          bannerText.textContent = `LOSS — Total narrative collapse at the Toast.`;
+        } else if (simState.outcome === `win` && simState.ending === `clean_victory`) {
+          banner.className = `notice is-positive`;
+          bannerText.textContent = `WIN — Clean victory at the Toast.`;
+        } else if (simState.outcome === `win` && simState.ending === `partial_survival`) {
+          banner.className = `notice is-warning`;
+          bannerText.textContent = `WIN — Partial survival at the Toast.`;
+        } else if (stats.composure < 30) {
           banner.className = `notice is-warning`;
           bannerText.textContent = `LOW COMPOSURE (< 30): Subtle Yarn options locked! Replies feed Instability Frame.`;
-        } else if (simState.trust < 25) {
+        } else if (stats.trust < 25) {
           banner.className = `notice is-warning`;
           bannerText.textContent = `LOW TRUST (< 25): Allies refuse to vouch during public exposes or exit venue.`;
         } else {
@@ -2288,11 +2181,16 @@ tags: path_phantomspouse
       const pathsContainer = document.getElementById(`sim-paths-container`);
       if (pathsContainer) {
         let pHtml = ``;
-        simState.paths.forEach(function(p, idx) {
+        simState.paths.forEach(function(p) {
           const statusLabel = p.busted ? `BUSTED` : (p.detonated ? `DETONATED` : p.state.toUpperCase());
           const statusTag = p.busted ? `tag-positive` : (p.detonated ? `tag-error` : (p.state === `bait` ? `tag-warning` : `tag`));
           const disabledBtn = gameEnded || p.busted || p.detonated ? `disabled` : ``;
-          const twoKeyReady = p.contradictionsFound >= p.contradictionsNeeded && p.pivotBlocked;
+          const villain = CounterplotData.roster.cast[p.villainId];
+          const arbiterInZone = villain && Object.values(CounterplotData.roster.cast).some(function(npc) {
+            return npc.role === `Arbiter` && npc.zoneId === villain.zoneId;
+          });
+          const twoKeyReady = p.contradictionsFound >= p.contradictionsNeeded &&
+            (p.pivotBlocked || (simState.dialogueMode === `whisper` && arbiterInZone));
 
           pHtml += `
             <div class="layer-white" style="display: grid; gap: var(--space-sm);">
@@ -2318,9 +2216,9 @@ tags: path_phantomspouse
               </div>
 
               <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
-                <button type="button" class="btn btn-ghost btn-compact" ${disabledBtn} onclick="simFindContradiction(${idx})">+ Clues (${p.contradictionsFound}/${p.contradictionsNeeded})</button>
-                <button type="button" class="btn btn-ghost btn-compact" ${disabledBtn} onclick="simBlockPivot(${idx})">${p.pivotBlocked ? `Pivot Blocked ✓` : `Block Pivot (-10 Trust)`}</button>
-                <button type="button" class="btn ${twoKeyReady ? `btn-primary` : `btn-danger`} btn-compact" ${disabledBtn} onclick="simExposePath(${idx})">Expose (${simState.dialogueMode})</button>
+                <button type="button" class="btn btn-ghost btn-compact" ${disabledBtn} onclick="simFindContradiction('${escapeHtml(p.pathId)}')">+ Clue (${p.contradictionsFound}/${p.contradictionsNeeded})</button>
+                <button type="button" class="btn btn-ghost btn-compact" ${disabledBtn} onclick="simBlockPivot('${escapeHtml(p.pathId)}')">${p.pivotBlocked ? `Pivot Blocked ✓` : `Block Pivot`}</button>
+                <button type="button" class="btn ${twoKeyReady ? `btn-primary` : `btn-danger`} btn-compact" ${disabledBtn} onclick="simExposePath('${escapeHtml(p.pathId)}')">Expose (${simState.dialogueMode})</button>
               </div>
             </div>
           `;
@@ -2343,14 +2241,19 @@ tags: path_phantomspouse
       // Render Synergies
       const synList = document.getElementById(`sim-synergy-list`);
       if (synList) {
-        const s1 = simState.paths[0].active && simState.paths[3].active;
-        const s2 = simState.currentZone === `Corridor` && !simState.paths[1].busted;
-        const s3 = simState.trust < 30 && simState.paths[0].state === `bait`;
+        const spouse = simState.paths.find(function(path) { return path.pathId === `phantom_spouse`; });
+        const instability = simState.paths.find(function(path) { return path.pathId === `instability_frame`; });
+        const deadline = simState.paths.find(function(path) { return path.pathId === `phantom_deadline`; });
+        const credit = simState.paths.find(function(path) { return path.pathId === `poisoned_credit`; });
+        const s1 = spouse.active && instability.active;
+        const s2 = simState.currentZone === `Corridor` && deadline.active && credit.active && !credit.busted;
+        const s3 = simState.synergyFlags.borrowedProxyAllyCorroborated;
+        const s4 = instability.rumorCounter > 0;
         synList.innerHTML = `
           <li><strong>Phantom Spouse + Instability Frame:</strong> ${s1 ? `<span class="tag tag-warning">Armed</span>` : `Inactive`} — Failed Public check doubles Composure drain (×2).</li>
           <li><strong>Phantom Deadline + Poisoned Credit:</strong> ${s2 ? `<span class="tag tag-error">Firing (×2 Timer)</span>` : `Standby`} — Corridor zone drains Poisoned Credit timer by 2/Beat.</li>
           <li><strong>Borrowed Proxy + Phantom Spouse:</strong> ${s3 ? `<span class="tag tag-error">Firing</span>` : `Standby`} — Trust &lt; 30 causes Ally to corroborate Decoy n4.</li>
-          <li><strong>Poisoned Credit + Instability Frame:</strong> Unblocked Expose automatically escalates Instability Frame.</li>
+          <li><strong>Poisoned Credit + Instability Frame:</strong> ${s4 ? `<span class="tag tag-warning">Rumor +${instability.rumorCounter}</span>` : `Standby`} — An unblocked Poisoned Credit pivot escalates the rumor.</li>
         `;
       }
 
@@ -2358,155 +2261,99 @@ tags: path_phantomspouse
       const logBox = document.getElementById(`sim-log-box`);
       if (logBox) {
         logBox.innerHTML = simState.runLog.slice().reverse().map(function(entry) {
-          return `<div style="border-bottom: var(--rule); padding-bottom: 4px;">${escapeHtml(entry)}</div>`;
+          const description = typeof entry === `string`
+            ? entry
+            : `[Beat ${entry.beat}] ${entry.note || entry.eventType}`;
+          return `<div style="border-bottom: var(--rule); padding-bottom: 4px;">${escapeHtml(description)}</div>`;
         }).join(``);
       }
     }
 
     function simAdvanceBeat() {
-      if (simState.beatsLeft <= 0 || simState.credibility <= 0 || simState.composure <= 0) return;
-
-      simState.beatsLeft -= 1;
-      let baitThisBeat = 0;
-      let detonateThisBeat = 0;
-
-      // Step 4: Drain oldest DirectorQueue item first
-      if (simState.directorQueue.length > 0) {
-        const queuedId = simState.directorQueue.shift();
-        const qp = simState.paths.find(function(x) { return x.pathId === queuedId; });
-        if (qp && !qp.busted && !qp.detonated) {
-          if (qp.state === `corroborate`) {
-            qp.state = `bait`;
-            baitThisBeat = 1;
-            simState.runLog.push(`[Beat ${simState.beatsLeft}] Queue drained: ${qp.title} escalated to BAIT.`);
-          } else if (qp.state === `bait`) {
-            qp.state = `detonate`;
-            qp.detonated = true;
-            detonateThisBeat = 1;
-            simState.credibility = Math.max(0, simState.credibility - 25);
-            simState.runLog.push(`[Beat ${simState.beatsLeft}] Queue drained: ${qp.title} DETONATED (-25 Credibility).`);
-          }
-        }
-      }
-
-      // Step 2 & 3: Loop Paths with Else logic & Conflict Budget
-      simState.paths.forEach(function(p, idx) {
-        if (!p.active || p.busted || p.detonated) return;
-
-        // Cross-Path Synergy: Corridor drains poisoned_credit by 2
-        const drainAmt = (idx === 1 && simState.currentZone === `Corridor`) ? 2 : 1;
-        p.beatTimer -= drainAmt;
-
-        if (p.beatTimer <= 0) {
-          if (p.state === `seed`) {
-            p.state = `corroborate`;
-            p.beatTimer = 3;
-            simState.runLog.push(`[Beat ${simState.beatsLeft}] ${p.title} → CORROBORATE (Accomplices whispering).`);
-          } else if (p.state === `corroborate`) {
-            if (baitThisBeat < 1) {
-              p.state = `bait`;
-              p.beatTimer = 2;
-              baitThisBeat = 1;
-              simState.runLog.push(`[Beat ${simState.beatsLeft}] ${p.title} → BAIT (Watch-check alert!).`);
-            } else if (simState.directorQueue.indexOf(p.pathId) === -1) {
-              simState.directorQueue.push(p.pathId);
-              simState.runLog.push(`[Beat ${simState.beatsLeft}] Conflict Budget capped: ${p.title} queued to DirectorQueue.`);
-            }
-          } else if (p.state === `bait`) {
-            if (detonateThisBeat < 1) {
-              p.state = `detonate`;
-              p.detonated = true;
-              detonateThisBeat = 1;
-              simState.credibility = Math.max(0, simState.credibility - 25);
-              simState.runLog.push(`[Beat ${simState.beatsLeft}] ${p.title} DETONATED (-25 Credibility).`);
-            } else if (simState.directorQueue.indexOf(p.pathId) === -1) {
-              simState.directorQueue.push(p.pathId);
-              simState.runLog.push(`[Beat ${simState.beatsLeft}] Conflict Budget capped: ${p.title} detonation deferred.`);
-            }
-          }
-        }
-      });
-
-      // Toast arrival auto-detonation check
-      if (simState.beatsLeft === 0) {
-        simState.paths.forEach(function(p) {
-          if (p.active && !p.busted && !p.detonated) {
-            p.detonated = true;
-            p.state = `detonate`;
-          }
-        });
-        simState.runLog.push(`[Beat 0] THE TOAST: Uncountered active Paths auto-detonated.`);
-      }
-
+      simState = CounterplotCore.advanceBeat(simState);
       simRender();
     }
 
     function simToggleMode() {
+      simState = JSON.parse(JSON.stringify(simState));
       simState.dialogueMode = simState.dialogueMode === `whisper` ? `public` : `whisper`;
       simRender();
     }
 
     function simToggleZone() {
-      simState.currentZone = simState.currentZone === `MainFloor` ? `Corridor` : `MainFloor`;
-      simState.runLog.push(`[Beat ${simState.beatsLeft}] Hero moved to ${simState.currentZone}.`);
-      simRender();
-    }
-
-    function simFindContradiction(idx) {
-      const p = simState.paths[idx];
-      if (!p || p.busted || p.detonated) return;
-      if (!p.active) {
-        p.active = true;
-      }
-      if (p.contradictionsFound < p.contradictionsNeeded) {
-        p.contradictionsFound += 1;
-        simState.runLog.push(`[Beat ${simState.beatsLeft}] Contradiction snapped on Thread Web for ${p.title} (${p.contradictionsFound}/${p.contradictionsNeeded}).`);
+      if (simState.currentZone !== `Corridor`) {
+        simState = CounterplotCore.leaveForCorridor(simState);
+      } else {
+        simState = JSON.parse(JSON.stringify(simState));
+        simState.currentZone = `MainFloor`;
       }
       simRender();
     }
 
-    function simBlockPivot(idx) {
-      const p = simState.paths[idx];
-      if (!p || p.busted || p.detonated || p.pivotBlocked) return;
-      if (simState.trust < 10) {
-        simState.runLog.push(`[Beat ${simState.beatsLeft}] Insufficient Trust to delegate Ally for Pivot block!`);
+    function simFindContradiction(pathId) {
+      const path = simState.paths.find(function(candidate) { return candidate.pathId === pathId; });
+      if (!path || path.busted || path.detonated || simState.outcome) return;
+
+      const commandPattern = /<<recordClue\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*>>/g;
+      const candidates = new Map();
+      CounterplotData.dialogue.forEach(function(node) {
+        for (const match of node.body.matchAll(commandPattern)) {
+          if (match[1] === pathId) {
+            const clue = { pathId: match[1], sourceNpc: match[2], claimKey: match[3], valueId: match[4] };
+            const key = `${clue.sourceNpc}:${clue.claimKey}`;
+            if (!candidates.has(key)) candidates.set(key, clue);
+          }
+        }
+      });
+      const clue = Array.from(candidates.values()).find(function(candidate) {
+        return !simState.clues.some(function(existing) {
+          return existing.pathId === candidate.pathId &&
+            existing.sourceNpc === candidate.sourceNpc &&
+            existing.claimKey === candidate.claimKey;
+        });
+      });
+      if (!clue) {
+        simAppendLog(`clue_unavailable`, pathId, `No additional dialogue clues are available for ${pathId}.`);
         simRender();
         return;
       }
-      p.pivotBlocked = true;
-      simState.trust = Math.max(0, simState.trust - 10);
-      simState.runLog.push(`[Beat ${simState.beatsLeft}] Delegated Ally (-10 Trust): Pivot Script BLOCKED on ${p.title}.`);
+
+      const next = JSON.parse(JSON.stringify(simState));
+      const nextPath = next.paths.find(function(candidate) { return candidate.pathId === pathId; });
+      nextPath.active = true;
+      simState = CounterplotCore.recordClue(next, clue.pathId, clue.sourceNpc, clue.claimKey, clue.valueId);
+      simState.runLog.push({
+        eventType: `clue_recorded`,
+        pathId,
+        beat: simState.initialBeats - simState.beatsLeft,
+        note: `Recorded ${clue.claimKey} from ${clue.sourceNpc}.`,
+      });
       simRender();
     }
 
-    function simExposePath(idx) {
-      const p = simState.paths[idx];
-      if (!p || p.busted || p.detonated) return;
+    function simAppendLog(eventType, pathId, note) {
+      simState = JSON.parse(JSON.stringify(simState));
+      simState.runLog.push({
+        eventType,
+        pathId,
+        beat: simState.initialBeats - simState.beatsLeft,
+        note,
+      });
+    }
 
-      const hasContradictions = p.contradictionsFound >= p.contradictionsNeeded;
-      if (hasContradictions && (p.pivotBlocked || simState.dialogueMode === `whisper`)) {
-        // Clean Bust
-        p.busted = true;
-        simState.composure = Math.min(100, simState.composure + 15);
-        simState.credibility = Math.min(100, simState.credibility + 10);
-        simState.runLog.push(`[Beat ${simState.beatsLeft}] CLEAN BUST on ${p.title}! (+15 Composure, +10 Credibility).`);
-      } else if (hasContradictions && !p.pivotBlocked) {
-        // Triggered Pivot
-        simState.credibility = Math.max(0, simState.credibility - 10);
-        simState.composure = Math.max(0, simState.composure - 15);
-        simState.runLog.push(`[Beat ${simState.beatsLeft}] TRIGGERED PIVOT on ${p.title}! Villain: "${p.pivotLine}" (-10 Cred, -15 Comp).`);
-      } else {
-        // Unbacked Accusation
-        if (simState.dialogueMode === `public`) {
-          const compMult = (idx === 0 && simState.paths[3].active) ? 2 : 1;
-          simState.credibility = Math.max(0, simState.credibility - 20);
-          simState.composure = Math.max(0, simState.composure - (10 * compMult));
-          simState.runLog.push(`[Beat ${simState.beatsLeft}] UNBACKED PUBLIC ACCUSATION on ${p.title}! (-20 Cred, -${10 * compMult} Comp).`);
-        } else {
-          simState.composure = Math.max(0, simState.composure - 5);
-          simState.runLog.push(`[Beat ${simState.beatsLeft}] Unbacked Whisper probe on ${p.title} (-5 Composure).`);
-        }
-      }
+    function simBlockPivot(pathId) {
+      const path = simState.paths.find(function(candidate) { return candidate.pathId === pathId; });
+      if (!path || path.busted || path.detonated || path.pivotBlocked || simState.outcome) return;
+      simState = CounterplotCore.blockPivot(simState, pathId, path.decoyId);
+      simAppendLog(`pivot_blocked`, pathId, `Blocked the pivot on ${pathId}.`);
+      simRender();
+    }
+
+    function simExposePath(pathId) {
+      if (simState.outcome) return;
+      const exposed = CounterplotCore.exposePath(simState, pathId);
+      simState = exposed.state;
+      simAppendLog(`expose_result`, pathId, `Expose result: ${exposed.result}.`);
       simRender();
     }
 
@@ -2701,14 +2548,11 @@ tags: path_phantomspouse
 
     function exportDtcgTokens() {
       const theme = RESKIN_THEMES[appState.reskinVenue] || RESKIN_THEMES.gala;
-      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
-        window.notebookAppApi.triggerFileDownload({
-          content: theme.dtcgJson,
-          contentType: `text/plain`,
-          encoding: `UTF-8`,
-          filename: `counterplot-` + theme.mode + `.tokens.json`
-        });
-      }
+      downloadFile(
+        `counterplot-` + theme.mode + `.tokens.json`,
+        theme.dtcgJson,
+        `application/json;charset=utf-8`
+      );
     }
 
     /* =========================================================================
@@ -2809,14 +2653,24 @@ tags: path_phantomspouse
         activeReskin: appState.reskinVenue
       }, null, 2);
 
-      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
-        window.notebookAppApi.triggerFileDownload({
-          content: payload,
-          contentType: `text/plain`,
-          encoding: `UTF-8`,
-          filename: `counterplot-architecture-sprint-plan.json`
-        });
-      }
+      downloadFile(
+        `counterplot-architecture-sprint-plan.json`,
+        payload,
+        `application/json;charset=utf-8`
+      );
+    }
+
+    function downloadFile(filename, content, contentType) {
+      const blob = new Blob([content], { type: contentType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement(`a`);
+      link.href = url;
+      link.download = filename;
+      link.style.display = `none`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function() { URL.revokeObjectURL(url); }, 0);
     }
 
     function resetWorkspace(btn) {
@@ -2872,40 +2726,40 @@ tags: path_phantomspouse
       renderDebtAndGovernance();
     }
 
-    async function initApp() {
+    function loadSavedState() {
       const statusText = document.getElementById(`persistence-status-text`);
       try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === `object`) {
-            if (Array.isArray(saved.sprints)) appState.sprints = saved.sprints;
-            if (saved.sprintFilter) appState.sprintFilter = saved.sprintFilter;
-            if (saved.selectedScene) appState.selectedScene = saved.selectedScene;
-            if (saved.selectedLayer) appState.selectedLayer = saved.selectedLayer;
-            if (saved.selectedJsonPath) appState.selectedJsonPath = saved.selectedJsonPath;
-            if (saved.reskinVenue) appState.reskinVenue = saved.reskinVenue;
-            if (saved.selectedOstId) appState.selectedOstId = saved.selectedOstId;
-            if (typeof saved.ostImportance === `number`) appState.ostImportance = saved.ostImportance;
-            if (typeof saved.ostSatisfaction === `number`) appState.ostSatisfaction = saved.ostSatisfaction;
-            if (saved.debtChecked) appState.debtChecked = saved.debtChecked;
-            if (saved.aiGovChecked) appState.aiGovChecked = saved.aiGovChecked;
-            if (statusText) statusText.textContent = `Restored saved sprint progress and debt controls from workspace.`;
-          } else if (statusText) {
-            statusText.textContent = `Baseline GDevelop 5.7 vertical slice loaded. Check off tasks or controls to save progress.`;
-          }
-        } else if (statusText) {
-          statusText.textContent = `Baseline GDevelop 5.7 vertical slice loaded.`;
+        const serialized = window.localStorage.getItem(STORAGE_KEY);
+        if (!serialized) {
+          if (statusText) statusText.textContent = `Baseline GDevelop 5.7 vertical slice loaded.`;
+          return;
         }
-      } catch (e) {
-        if (statusText) statusText.textContent = `Loaded baseline plan (state API unavailable).`;
+        const saved = JSON.parse(serialized);
+        if (!saved || typeof saved !== `object` || !Array.isArray(saved.sprints)) {
+          throw new TypeError(`Saved tracker state has an invalid shape.`);
+        }
+        appState.sprints = saved.sprints;
+        if (saved.sprintFilter) appState.sprintFilter = saved.sprintFilter;
+        if (saved.selectedScene) appState.selectedScene = saved.selectedScene;
+        if (saved.selectedLayer) appState.selectedLayer = saved.selectedLayer;
+        if (saved.selectedJsonPath) appState.selectedJsonPath = saved.selectedJsonPath;
+        if (saved.reskinVenue) appState.reskinVenue = saved.reskinVenue;
+        if (saved.selectedOstId) appState.selectedOstId = saved.selectedOstId;
+        if (typeof saved.ostImportance === `number`) appState.ostImportance = saved.ostImportance;
+        if (typeof saved.ostSatisfaction === `number`) appState.ostSatisfaction = saved.ostSatisfaction;
+        if (saved.debtChecked) appState.debtChecked = saved.debtChecked;
+        if (saved.aiGovChecked) appState.aiGovChecked = saved.aiGovChecked;
+        if (statusText) statusText.textContent = `Restored saved sprint progress and debt controls from this browser.`;
+      } catch (error) {
+        if (statusText) statusText.textContent = `State restore failed: ${error.message}`;
       }
+    }
 
+    function initApp() {
+      loadSavedState();
       renderAll();
       if (window.lucide) {
         window.lucide.createIcons();
-      }
-      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
-        window.notebookAppApi.notifyAppReady();
       }
     }
 
