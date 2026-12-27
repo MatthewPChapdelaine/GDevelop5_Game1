@@ -16,6 +16,7 @@ The numbered specifications at the repository root are the source of truth. The 
 - `src/data.js` — generated browser data bundle for disk-openable HTML.
 - `tools/` — data validation and browser-bundle generation scripts.
 - `test/` — Node.js tests for gameplay logic and tracker behavior.
+- `docs/gdevelop-build.md` — click-by-click guide for the minimal GDevelop slice.
 - `docs/archive/` — superseded long-form design material.
 - `counterplot-interactive-architecture-sprint-tracker.html` — standalone project tracker and simulator.
 

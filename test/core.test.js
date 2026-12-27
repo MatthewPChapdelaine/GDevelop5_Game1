@@ -213,6 +213,34 @@ test('a scripted run busting the lead villain and poisoned credit ends in Clean 
   assert.equal(ending.ending, 'clean_victory');
 });
 
+test('the minimal poisoned-credit slice wins with one clue and a blocked pivot', () => {
+  const path = pathData.paths.find(candidate => candidate.pathId === 'poisoned_credit');
+  const cast = Object.fromEntries(
+    ['v2', 'n3', 'j2'].map(npcId => [npcId, copy(roster.cast[npcId])])
+  );
+  let state = createState({ paths: [copy(path)], cast });
+
+  state = core.recordClue(
+    state,
+    'poisoned_credit',
+    'n3',
+    'dispatch_timestamp',
+    'pcDispatchTimestamp'
+  );
+  state = core.blockPivot(state, 'poisoned_credit');
+  const exposed = core.exposePath(state, 'poisoned_credit');
+
+  assert.equal(exposed.result, 'clean_bust');
+  assert.equal(exposed.state.clues.length, 1);
+  assert.equal(exposed.state.paths.find(candidate =>
+    candidate.pathId === 'poisoned_credit'
+  ).busted, true);
+
+  const ending = core.advanceBeat(exposed.state, exposed.state.beatsLeft);
+  assert.equal(ending.outcome, 'win');
+  assert.equal(ending.ending, 'clean_victory');
+});
+
 test('doing nothing allows three paths to detonate and causes loss', () => {
   const state = createState({ beatsLeft: 20 });
   const ending = core.advanceBeat(state, 20);
