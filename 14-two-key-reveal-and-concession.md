@@ -2,6 +2,8 @@
 
 **Purpose:** Define the exact variable mutations for *Counterplot*'s four counter-actions (**Expose**, **Flip**, **Deflect**, **Strategic Concession**) so `EVT_DialogueBridge` and `EVT_DirectorAI` stay mathematically consistent.
 
+Clamp `HeroStats.credibility`, `HeroStats.composure`, and `HeroStats.trust` to `0–100` after every mutation.
+
 ---
 
 ## 1. Two-Key Reveal Resolution (`<<exposePath>>`)
@@ -9,7 +11,7 @@ Evaluated when the Hero triggers **Expose** via `ChoiceDialogPanel` or Quick-Act
 
 | Condition | Outcome | State & Resource Mutations |
 | :--- | :--- | :--- |
-| `contradictionsFound >= contradictionsNeeded` **AND** (`pivotBlocked == true` OR (`dialogueMode == "whisper"` with Neutral Arbiter present)) | **Clean Bust** | `path.busted = true`; convert Path's Accomplices to silent/neutral; `HeroStats.composure += 15`; `HeroStats.credibility += 10`; play chime cue; log to `RunLog`. |
+| `contradictionsFound >= contradictionsNeeded` **AND** (`pivotBlocked == true` OR (`dialogueMode == "whisper"` with an Arbiter in the Villain's zone)) | **Clean Bust** | `path.busted = true`; convert Path's Accomplices to silent/neutral; `HeroStats.composure += 15`; `HeroStats.credibility += 10`; play chime cue; log to `RunLog`. |
 | `contradictionsFound >= contradictionsNeeded` **AND** `pivotBlocked == false` | **Triggered Pivot** | Villain delivers `path.pivotLine`; lie is logged, but `HeroStats.credibility -= 10`, `HeroStats.composure -= 15` (and `+2` to `instability_frame` rumor counter if `poisoned_credit` + `instability_frame` synergy applies). |
 | `contradictionsFound < contradictionsNeeded` (in **Public**) | **Unbacked Accusation** | Instant fail: `HeroStats.credibility -= 20`, `HeroStats.composure -= 10` (`x2` if `phantom_spouse` + `instability_frame` synergy active); nearby plants murmur concern. |
 | `contradictionsFound < contradictionsNeeded` (in **Whisper**) | **Private Misstep** | Reduced penalty: `HeroStats.composure -= 5`; no room-wide credibility collapse. |

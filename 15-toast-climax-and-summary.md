@@ -12,13 +12,15 @@ Check at the end of every Beat and after every `<<applyInstability>>` or `<<expo
 ---
 
 ## 2. Phase 4 Toast Climax (`ToastClimaxScene`)
-Triggered when `MatchState.beatsLeft` reaches `0`:
-1. **Auto-Detonation:** All remaining uncountered Paths (`busted == false` and `detonated == false`) auto-detonate simultaneously, applying their Detonation Penalties and incrementing `detonatedCount`.
-2. **Arbitration Evaluation:**
-   - **Clean Victory:** Lead Villain (`v1`) has `busted == true` before or during Toast, **OR** `detonatedCount < 2` with `HeroStats.credibility > 0`.
-   - **Pyrrhic / Partial Survive:** `detonatedCount == 2` with `HeroStats.credibility > 0`.
+When `MatchState.beatsLeft <= 0`, resolve in this order:
+1. **Immediate Loss:** If Credibility or Composure is `0`, end in loss without evaluating victory.
+2. **Auto-Detonation:** Every remaining active, unbusted Path detonates at most once. A Pivot block alone spares only `instability_frame`; other blocked paths still detonate if they were not busted. Apply each penalty once.
+3. **Recheck Loss:** If a Toast penalty reduces Credibility or Composure to `0`, loss takes precedence over every victory result.
+4. **Arbitration Evaluation:**
    - **Total Narrative Collapse (Loss):** `detonatedCount >= 3`.
-3. **Presentation:** Apply dramatic `Lighting2D` preset, spotlight tween, and final Yarn climax node.
+   - **Clean Victory:** `phantom_spouse.busted == true`, **OR** `detonatedCount < 2`.
+   - **Pyrrhic / Partial Survive:** Otherwise, when `detonatedCount == 2`.
+5. **Presentation:** Apply dramatic `Lighting2D` preset, spotlight tween, and final Yarn climax node.
 
 ---
 

@@ -122,7 +122,7 @@
   {
     "title": "ArbiterJ1Anchor",
     "tags": "path_instabilityframe",
-    "body": "<<advanceBeat 1>>\nThe Magistrate's log contains no evidence that blocks a pivot.\n[[Thank the Magistrate|EndNode]]"
+    "body": "<<blockPivot instability_frame>>\n<<advanceBeat 1>>\nThe Magistrate's log anchors the facts and blocks the instability pivot.\n[[Thank the Magistrate|EndNode]]"
   },
   {
     "title": "ArbiterJ2Root",
