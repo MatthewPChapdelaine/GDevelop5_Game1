@@ -23,7 +23,7 @@ Follow GDevelop's **Structure and Array Variable** rules strictly:
 | Variable | Type | Contents |
 | :--- | :--- | :--- |
 | `MatchState` | Structure | `phase` (`"arrival"` / `"mingling"` / `"intermission"` / `"toast"`), `beatsLeft`, `currentZone`, `dialogueMode` (`"whisper"` / `"public"`), `overlayOpen` (`"none"` / `"threadweb"` / `"pause"`) |
-| `Paths` | Array of Structures | Runtime state of every active Narrative Path (loaded from `paths_data.json`) |
+| `Paths` | Array of Structures | Runtime state of every active Narrative Path (loaded from `data/paths_data.json`) |
 | `Cast` | Structure (Map) | Keyed by `npcId` (e.g., `Cast.n4`): `{ role, displayName, zoneId, trust, flipped, questionedCount }` |
 | `Clues` | Array of Structures | `{ clueId, pathId, sourceNpc, claimKey, text, isContradiction, isPivotBlock }` |
 | `DirectorQueue` | Array of Strings | Queue of `pathId` values deferred when Conflict Budget caps `bait`/`detonate` in one Beat |
@@ -35,8 +35,11 @@ Follow GDevelop's **Structure and Array Variable** rules strictly:
 
 ---
 
-## 4. Loading `paths_data.json`
-At `BootScene` or `VenueScene` startup, load the JSON string from `paths_data.json` into the Scene variable `Paths` using `gdjs.evtTools.network.jsonToVariableStructure(jsonStr, variable)` (or GDevelop's JSON resource loader), paired with the **Array tools** extension (and optionally **Advanced structure tools** for deep copies and sorting structures by field).
+## 4. Loading `data/paths_data.json`
+
+At `BootScene` or `VenueScene` startup, load the JSON string from `data/paths_data.json` into the Scene variable `Paths` using `gdjs.evtTools.network.jsonToVariableStructure(jsonStr, variable)` (or GDevelop's JSON resource loader), paired with the **Array tools** extension (and optionally **Advanced structure tools** for deep copies and sorting structures by field).
+
+Each path defines `contradictionRules` with a `claimKey`, `type` (`mismatch` or `proof`), and permitted `sources` NPC IDs. A mismatch requires different values for the same key from two listed NPCs; a proof requires one clue from a listed NPC. Each path's `penalty` stores resource losses, with optional `trigger` and `skipWhenPivotBlocked` fields for conditional effects.
 
 ---
 

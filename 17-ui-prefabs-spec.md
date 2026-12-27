@@ -12,7 +12,7 @@
   - Render choices via `DialogueTree::VerticalOptionsList("> ")`.
   - Bind `A` / `E` / `Enter` / Left Click to `DialogueTree::CompleteClippedTextScrolling` while text is typing, and `Confirm selected option` once complete.
   - Bind D-Pad / Stick / `WASD` / Arrows to `Select next option` and `Select previous option`.
-  - Apply speaker role colors (`White`, `Teal`, `Gold`, `Coral`) from `13-design-tokens.tokens.json` via `<<setSpeaker>>`.
+  - Apply speaker role colors (`White`, `Teal`, `Gold`, `Coral`) from `data/13-design-tokens.tokens.json` via `<<setSpeaker>>`.
 
 ---
 

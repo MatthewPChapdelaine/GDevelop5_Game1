@@ -1,7 +1,7 @@
 # 06 — `EVT_SetupAndReset` Event Sheet Specification
 
 **Scene:** `BootScene` & `VenueScene`  
-**Purpose:** Initialize global/scene state, load `paths_data.json` into `Paths`, spawn the active venue External Layout, and bind `NPCActor` instances to `Cast` without hitting GDevelop's External Layout picking trap.
+**Purpose:** Initialize global/scene state, load `data/paths_data.json` into `Paths`, spawn the active venue External Layout, and bind `NPCActor` instances to `Cast` without hitting GDevelop's External Layout picking trap.
 
 ---
 
@@ -9,7 +9,7 @@
 1. **Check Continuation Flag:** Inspect `GlobalFlags.continueAvailable`.
    - If `false` (New Evening): Reset `HeroStats` (`credibility = 100`, `composure = 100`, `trust = 70`), `MatchState.beatsLeft = GameConfig.startingBeats` (`20`), `MatchState.phase = "arrival"`, `MatchState.dialogueMode = "whisper"`, `MatchState.overlayOpen = "none"`, and clear `Clues`, `DirectorQueue`, and `RunLog`.
    - If `true` (Continue Run): Restore `DialogueSaveBlob` via `DialogueTree::LoadState` and skip randomization.
-2. **Load Narrative Paths:** Read `paths_data.json` and parse into Scene variable `Paths` using:
+2. **Load Narrative Paths:** Read `data/paths_data.json` and parse into Scene variable `Paths` using:
    ```js
    gdjs.evtTools.network.jsonToVariableStructure(jsonStr, runtimeScene.getVariables().get("Paths"));
    ```

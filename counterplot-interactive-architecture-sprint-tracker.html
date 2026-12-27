@@ -827,8 +827,8 @@
       </div>
       <div class="kpi-tile">
         <span class="label">Vertical Slice Scope</span>
-        <div class="key-value">12 NPCs</div>
-        <p class="helper">3 Villains · 1 Decoy · 4 Accomplices · 2 Allies · 2 Arbiters across 4 zones (20–30 min run)</p>
+        <div class="key-value">16 NPCs</div>
+        <p class="helper">3 Villains · 3 Decoys · 6 Accomplices · 2 Allies · 2 Arbiters across 4 zones (20–30 min run)</p>
       </div>
       <div class="kpi-tile">
         <span class="label">Engine Topology</span>
@@ -1119,7 +1119,7 @@
         <div id="arch-tab-json" class="arch-tab-panel" style="display: none;">
           <div class="split-5-7">
             <div>
-              <span class="label">Modular Narrative Paths (paths_data.json)</span>
+              <span class="label">Modular Narrative Paths (data/paths_data.json)</span>
               <p class="helper" style="margin: var(--space-xs) 0 var(--space-sm);">Loaded at startup via <span class="mono">gdjs.evtTools.network.jsonToVariableStructure(jsonStr, variable)</span>. Select a Path to inspect its JSON spine.</p>
               <div class="pick-list" id="json-path-list"></div>
               <div class="layer" style="margin-top: var(--space-md);">
@@ -1470,7 +1470,7 @@ tags: path_phantomspouse
           <div class="phase-step">
             <span class="label">Stage 1 · Commit</span>
             <div class="subhead-title" style="font-size: 0.95rem;">JSON &amp; Yarn Lint</div>
-            <p class="helper">Validate <span class="mono">paths_data.json</span> schema, Yarn <span class="mono">[a-Z0-9]</span> titles, and DTCG token references.</p>
+            <p class="helper">Validate <span class="mono">data/paths_data.json</span> schema, Yarn <span class="mono">[a-Z0-9]</span> titles, and DTCG token references.</p>
           </div>
           <div class="phase-step">
             <span class="label">Stage 2 · Automated Test</span>
@@ -1508,7 +1508,7 @@ tags: path_phantomspouse
 
           <div class="layer">
             <span class="label">Technical Debt Quadrant &amp; 4-Phase Scale Posture</span>
-            <p class="helper" style="margin-top: var(--space-xs);">Counterplot sits in <strong>Phase 1 (Experimenting) → Phase 2 (Getting Traction)</strong>: semi-functional prototype transitioning to core modular foundations (<span class="mono">ExternalEvents</span>, <span class="mono">paths_data.json</span>, CI verification) while keeping deliberate, prudent shortcuts documented in ADRs.</p>
+            <p class="helper" style="margin-top: var(--space-xs);">Counterplot sits in <strong>Phase 1 (Experimenting) → Phase 2 (Getting Traction)</strong>: semi-functional prototype transitioning to core modular foundations (<span class="mono">ExternalEvents</span>, <span class="mono">data/paths_data.json</span>, CI verification) while keeping deliberate, prudent shortcuts documented in ADRs.</p>
           </div>
         </aside>
       </div>
@@ -1547,11 +1547,11 @@ tags: path_phantomspouse
       {
         id: 2,
         name: `Sprint 2 — Yarn & Data Spine`,
-        focus: `paths_data.json loader, EVT_DialogueBridge, ChoiceDialogPanel (Interface element), Clues array.`,
+        focus: `data/paths_data.json loader, EVT_DialogueBridge, ChoiceDialogPanel (Interface element), Clues array.`,
         exitCriteria: `Question 2 Accomplices on unscripted gaps; contradiction snaps live onto Thread Web.`,
         discoveryAhead: `Test Whisper vs. Public comprehension with 5 playtesters before locking Thread Web UI.`,
         tasks: [
-          { id: `s2-t1`, owner: `Tech Lead`, title: `Load paths_data.json into Scene Paths[] via gdjs.evtTools.network.jsonToVariableStructure`, done: false },
+          { id: `s2-t1`, owner: `Tech Lead`, title: `Load data/paths_data.json into Scene Paths[] via gdjs.evtTools.network.jsonToVariableStructure`, done: false },
           { id: `s2-t2`, owner: `Design Lead`, title: `Author Yarn nodes (a–Z/0–9 titles only) for phantom_spouse & poisoned_credit + custom <<commands>>`, done: false },
           { id: `s2-t3`, owner: `Tech Lead`, title: `Attach Interface element behavior to ChoiceDialogPanel & build EVT_ThreadWebUI Shape Painter links`, done: false },
           { id: `s2-t4`, owner: `QA / Playtest`, title: `Verify CompleteClippedTextScrolling & live red dashed contradiction snap on Thread Web`, done: false }

@@ -114,7 +114,7 @@ Follow GDevelop's [Structure and Array Variable](https://wiki.gdevelop.io/gdevel
 | Variable | Type | Contents |
 | :---- | :---- | :---- |
 | `MatchState` | Structure | `phase` (`"arrival"`/`"mingling"`/`"intermission"`/`"toast"`), `beatsLeft`, `currentZone`, `dialogueMode` (`"whisper"`/`"public"`), `overlayOpen` (`"none"`/`"threadweb"`/`"pause"`) |
-| `Paths` | Array of Structures | Runtime state of every active Narrative Path (loaded from `paths_data.json` below) |
+| `Paths` | Array of Structures | Runtime state of every active Narrative Path (loaded from `data/paths_data.json` below) |
 | `Cast` | Structure (Map) | Keyed by `npcId` (e.g., `Cast.n4`): `{ role, displayName, zoneId, trust, flipped, questionedCount }` |
 | `Clues` | Array of Structures | `{ clueId, pathId, sourceNpc, claimKey, text, isContradiction, isPivotBlock }` |
 | `DirectorQueue` | Array of Strings | Queue of `pathId` values deferred when Conflict Budget caps `bait`/`detonate` in one Beat |
@@ -123,7 +123,7 @@ Follow GDevelop's [Structure and Array Variable](https://wiki.gdevelop.io/gdevel
 
 `npcId` (String), `role` (String), `zoneId` (String), `dialogueBranch` (String — Yarn node root), `flipped` (Boolean), `rumorLevel` (Number), hasUnscriptedTell (Boolean), isTalking (Boolean).
 
-## **4.4 JSON Resource Schema (`paths_data.json`)**
+## **4.4 JSON Resource Schema (`data/paths_data.json`)**
 
 Store all modular Narrative Paths in an external JSON file rather than hardcoding event conditions. At `BootScene` or `VenueScene` startup, load the JSON string into Scene variable `Paths` using a tiny JavaScript event calling [`gdjs.evtTools.network.jsonToVariableStructure(jsonStr, variable)`](https://docs.gdevelop.io/GDJS%20Runtime%20Documentation/functions/gdjs.evtTools.network.jsonToVariableStructure.html) (or GDevelop's JSON resource loader). Use the [Array tools](https://wiki.gdevelop.io/gdevelop5/extensions/array-tools/) extension to shuffle, splice, pick random indices, or verify membership, and optionally the experimental [Advanced structure tools](https://wiki.gdevelop.io/gdevelop5/extensions/advanced-structure-tools/) extension for deep copies and sorting structures by field.
 
@@ -405,7 +405,7 @@ Use **`Gamepad type`** detection to swap button glyphs dynamically (Xbox vs. Pla
 ## **10.1 Vertical Slice (First Playable Build)**
 
 * **Venue:** 1 External Layout (`Layout_GalaHall`) with 4 zones — Main Floor, Balcony, Refreshments Bar, Side Corridor.  
-* **Cast:** 12 `NPCActor` instances — 3 Villains (`v1`, `v2`, `v3`), 1 Decoy (`n4`), 4 Accomplices (`n2`, `n3`, `n6`, `n7`), 2 Allies, 2 Neutral Arbiters.  
+* **Cast:** 16 `NPCActor` instances — 3 Villains (`v1`, `v2`, `v3`), 3 Decoys (`n4`, `n8`, `n10`), 6 Accomplices (`n2`, `n3`, `n5`, `n6`, `n7`, `n9`), 2 Allies, 2 Neutral Arbiters.
 * **Active Paths:** Launch with **`phantom_spouse`**, **`poisoned_credit`**, and passive **`instability_frame`** to prove Cross-Path Synergies and Two-Key Reveals before enabling `borrowed_proxy` and `phantom_deadline`.  
 * **Target Playtest Metric:** Players visibly hesitate before pressing **Speak Up (Public)** on a confirmed contradiction because their Thread Web still shows `pivotBlocked: false`.
 
@@ -414,7 +414,7 @@ Use **`Gamepad type`** detection to swap button glyphs dynamically (Xbox vs. Pla
 | Sprint | Focus | Exit Criteria |
 | :---- | :---- | :---- |
 | **Sprint 1 — Core Arena** | `VenueScene`, `Layout_GalaHall`, `NPCActor` prefab, `Gamepads` 2D Mapper, Beat clock. | Player moves across 4 zones on controller; `beatsLeft` ticks and updates Phase banner. |
-| **Sprint 2 — Yarn & Data Spine** | `paths_data.json` loader, `EVT_DialogueBridge`, `ChoiceDialogPanel` (**Interface element**), `Clues` array. | Question 2 Accomplices on unscripted gaps; contradiction snaps live onto Thread Web. |
+| **Sprint 2 — Yarn & Data Spine** | `data/paths_data.json` loader, `EVT_DialogueBridge`, `ChoiceDialogPanel` (**Interface element**), `Clues` array. | Question 2 Accomplices on unscripted gaps; contradiction snaps live onto Thread Web. |
 | **Sprint 3 — Director & Two-Key Loop** | `EVT_DirectorAI`, Conflict Budget queue, `Else` transitions, synergies, Toast climax scene. | Both Clean Bust and Triggered Pivot execute distinctly; loss conditions fire cleanly. |
 | **Sprint 4 — Juice & Full Roster** | 2D lighting cues, audio swells, rumble pulses, add `borrowed_proxy` and `phantom_deadline`, reskin test. | Complete 20–30 minute run playable start-to-finish on Desktop & HTML5 with save/continue. |
 

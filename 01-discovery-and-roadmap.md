@@ -28,8 +28,8 @@ To avoid building unvalidated narrative or UI systems at high velocity, *Counter
 ## 3. Vertical Slice Scope (First Playable Build)
 Constrain the Vertical Slice to prove **Cross-Path Synergies** and **Two-Key Reveals** before expanding content:
 * **Venue:** 1 External Layout (`Layout_GalaHall`) with 4 zones — `MainFloor`, `Balcony`, `Bar` (Refreshments Bar), and `Corridor` (Side Corridor).
-* **Cast:** 12 `NPCActor` instances — 3 Villains (`v1`, `v2`, `v3`), 1 Decoy (`n4`), 4 Accomplices (`n2`, `n3`, `n6`, `n7`), 2 Allies, and 2 Neutral Arbiters.
-* **Active Narrative Paths:** Launch with **`phantom_spouse`**, **`poisoned_credit`**, and passive **`instability_frame`** (`active: true` in `paths_data.json`), keeping `borrowed_proxy` and `phantom_deadline` disabled (`active: false`) until Sprint 4.
+* **Cast:** 16 `NPCActor` instances — 3 Villains (`v1`, `v2`, `v3`), 3 Decoys (`n4`, `n8`, `n10`), 6 Accomplices (`n2`, `n3`, `n5`, `n6`, `n7`, `n9`), 2 Allies, and 2 Neutral Arbiters.
+* **Active Narrative Paths:** Launch with **`phantom_spouse`**, **`poisoned_credit`**, and passive **`instability_frame`** (`active: true` in `data/paths_data.json`), keeping `borrowed_proxy` and `phantom_deadline` disabled (`active: false`) until Sprint 4.
 
 ---
 
@@ -39,12 +39,12 @@ Maintain the mainline project in a **green, perpetually releasable state** acros
 | Sprint | Focus | Exit Criteria |
 | :--- | :--- | :--- |
 | **Sprint 1 — Core Arena** | `VenueScene`, `Layout_GalaHall`, `NPCActor` prefab, `Gamepads` 2D Mapper, Beat clock. | Player moves across 4 zones on controller; `beatsLeft` ticks and updates Phase banner. |
-| **Sprint 2 — Yarn & Data Spine** | `paths_data.json` loader, `EVT_DialogueBridge`, `ChoiceDialogPanel` (`Interface element`), `Clues` array. | Question 2 Accomplices on unscripted gaps; contradiction snaps live onto Thread Web. |
+| **Sprint 2 — Yarn & Data Spine** | `data/paths_data.json` loader, `EVT_DialogueBridge`, `ChoiceDialogPanel` (`Interface element`), `Clues` array. | Question 2 Accomplices on unscripted gaps; contradiction snaps live onto Thread Web. |
 | **Sprint 3 — Director & Two-Key Loop** | `EVT_DirectorAI`, `DirectorQueue` Conflict Budget, `Else` transitions, synergies, `ToastClimaxScene`. | Both Clean Bust and Triggered Pivot execute distinctly; loss conditions fire cleanly. |
 | **Sprint 4 — Juice & Full Roster** | 2D lighting cues, audio swells, rumble pulses, enable `borrowed_proxy` and `phantom_deadline`, reskin test. | Complete 20–30 minute run playable start-to-finish on Desktop & HTML5 with save/continue. |
 
 ---
 
 ## 5. Multi-Layer Debt & AI Governance Guardrails
-* **Technical Debt:** Keep logic inside the 6 External Event sheets and `paths_data.json` instead of hardcoding path conditions in scene sheets. Use GDevelop 5.7's **Live Preview** and **Debugger/Profiler** to verify variable state continuously.
+* **Technical Debt:** Keep logic inside the 6 External Event sheets and `data/paths_data.json` instead of hardcoding path conditions in scene sheets. Use GDevelop 5.7's **Live Preview** and **Debugger/Profiler** to verify variable state continuously.
 * **Cognitive & Intent Debt:** When using GDevelop's built-in AI agent / MCP connector to draft Yarn nodes or run automated input/state verification tests (e.g., confirming Credibility hits `0` on repeated unbacked accusations), enforce mandatory human-in-the-loop review. Guard against **Cognitive Surrender**—never ship AI-generated scripts or branches that the team has not deliberately verified against the GDD.

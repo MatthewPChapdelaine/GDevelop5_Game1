@@ -7,7 +7,7 @@
 ## 1. Continuous Delivery & Build Pipeline
 - **Mainline Discipline:** Every sprint exit criteria must leave `VenueScene` playable end-to-end on Desktop (Linux AppImage, Windows, macOS) and HTML5 (`index.html` / `gd.games`).
 - **Package Config:** Set reverse-DNS package name (e.g., `com.yourstudio.counterplot`, letters/numbers/single dots only), version (`1.0.0`), and icons in **Project Manager → Game Properties**.
-- **Fast Iteration:** Use GDevelop 5.7's **Live Preview (hot-reloading)** when tuning Yarn nodes, `paths_data.json` timers, or `DiegeticSignals` token colors.
+- **Fast Iteration:** Use GDevelop 5.7's **Live Preview (hot-reloading)** when tuning Yarn nodes, `data/paths_data.json` timers, or `DiegeticSignals` token colors.
 
 ---
 
@@ -21,5 +21,5 @@
 ---
 
 ## 3. Multi-Layer Debt Governance (Human-in-the-Loop Gates)
-- **Technical Debt:** Never hardcode Narrative Path conditions in scene sheets; keep all path logic data-driven in `paths_data.json` and the 6 External Event sheets.
+- **Technical Debt:** Never hardcode Narrative Path conditions in scene sheets; keep all path logic data-driven in `data/paths_data.json` and the 6 External Event sheets.
 - **Cognitive & Intent Debt:** Treat AI-generated Yarn nodes or test scripts as drafts requiring deliberate human review ("System 2" scrutiny) before merging. Never ship unreviewed AI branches that drift from the GDD's Two-Key Reveal rules or confuse the team's mental model.

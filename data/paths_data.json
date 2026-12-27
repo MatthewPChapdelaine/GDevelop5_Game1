@@ -9,6 +9,11 @@
       "villainId": "v1",
       "decoyId": "n4",
       "accomplices": ["n2", "n6", "n9"],
+      "contradictionRules": [
+        { "claimKey": "pet_name", "type": "mismatch", "sources": ["n2", "n6"] },
+        { "claimKey": "honeymoon_city", "type": "mismatch", "sources": ["n6", "n9"] }
+      ],
+      "penalty": { "credibility": 25, "composure": 15 },
       "scriptedFacts": ["met_in_autumn", "ring_from_capital"],
       "unscriptedGaps": ["pet_name", "honeymoon_city", "who_toasted"],
       "contradictionsFound": 0,
@@ -27,6 +32,10 @@
       "villainId": "v2",
       "decoyId": "",
       "accomplices": ["n3", "n7"],
+      "contradictionRules": [
+        { "claimKey": "dispatch_timestamp", "type": "proof", "sources": ["n3"] }
+      ],
+      "penalty": { "credibility": 30 },
       "scriptedFacts": ["joint_save_claim"],
       "unscriptedGaps": ["dispatch_timestamp", "backup_witness"],
       "contradictionsFound": 0,
@@ -45,6 +54,10 @@
       "villainId": "v3",
       "decoyId": "n8",
       "accomplices": ["n5"],
+      "contradictionRules": [
+        { "claimKey": "canary_phrase", "type": "proof", "sources": ["n5"] }
+      ],
+      "penalty": { "trust": 35 },
       "scriptedFacts": ["private_side_deal_rumor"],
       "unscriptedGaps": ["canary_phrase"],
       "contradictionsFound": 0,
@@ -63,8 +76,13 @@
       "villainId": "v1",
       "decoyId": "",
       "accomplices": ["n2", "n3", "n6"],
+      "contradictionRules": [
+        { "claimKey": "concern_source", "type": "mismatch", "sources": ["n2", "n3"] },
+        { "claimKey": "concern_timing", "type": "mismatch", "sources": ["n3", "n6"] }
+      ],
+      "penalty": { "composure": 20, "trigger": "toast", "skipWhenPivotBlocked": true },
       "scriptedFacts": ["rehearsed_concern"],
-      "unscriptedGaps": ["arbiter_log"],
+      "unscriptedGaps": ["concern_source", "concern_timing"],
       "contradictionsFound": 0,
       "contradictionsNeeded": 2,
       "pivotBlocked": false,
@@ -81,6 +99,10 @@
       "villainId": "v2",
       "decoyId": "n10",
       "accomplices": [],
+      "contradictionRules": [
+        { "claimKey": "courier_payer", "type": "proof", "sources": ["n10"] }
+      ],
+      "penalty": { "beats": 3, "trigger": "heroLeavesCorridor" },
       "scriptedFacts": ["urgent_corridor_crisis"],
       "unscriptedGaps": ["courier_payer"],
       "contradictionsFound": 0,
